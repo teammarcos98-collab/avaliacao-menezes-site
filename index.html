@@ -1386,6 +1386,34 @@ body.has-whatsapp-float {
     textarea, select { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font: inherit; }
     .photo-input input { display: block; margin-top: 8px; max-width: 100%; }
     @media (max-width: 760px) { .main-nav { overflow-x: auto; white-space: nowrap; } }
+
+    .bar-pix_nubank { background: linear-gradient(180deg, #c77dff, #820ad1); }
+    .payment-options { display: grid; gap: 10px; margin: 16px 0; text-align: left; }
+    .payment-option { display: flex; gap: 10px; align-items: flex-start; background: var(--card-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; }
+    .payment-option:has(input:checked) { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,.18); }
+    .payment-option input { margin-top: 4px; accent-color: var(--gold); }
+    .payment-option b { display: block; }
+    .payment-option small { color: var(--muted); display: block; line-height: 1.45; }
+    .pix-panel { margin-top: 16px; background: var(--card-2); border: 1px solid rgba(199,125,255,.45);
+      border-radius: var(--radius); padding: 18px; text-align: left; }
+    .pix-panel h3 { margin: 0 0 6px; }
+    .pix-grid { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 18px; align-items: start; }
+    .pix-qr { background: #fff; border-radius: 14px; padding: 10px; text-align: center; }
+    .pix-qr svg { width: min(260px, 100%); height: auto; display: block; margin: 0 auto; }
+    .pix-copy-row { display: flex; gap: 8px; align-items: stretch; margin: 8px 0 12px; }
+    .pix-copy-row code, .pix-copy-row textarea { flex: 1; min-width: 0; background: var(--bg-soft);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; color: var(--text);
+      overflow-wrap: anywhere; font-size: 13px; }
+    .pix-copy-row textarea { min-height: 74px; resize: vertical; }
+    .pix-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .receipt-upload { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+    .receipt-upload input[type="file"] { display: block; margin: 8px 0; max-width: 100%; color: var(--text); }
+    .admin-pix-pending { margin: 18px 0; border: 1px solid rgba(199,125,255,.55);
+      background: linear-gradient(180deg, rgba(130,10,209,.14), rgba(130,10,209,.04));
+      border-radius: var(--radius); padding: 18px; }
+    .admin-pix-pending h3 { margin: 0 0 4px; }
+    @media (max-width: 760px) { .pix-grid { grid-template-columns: 1fr; } .pix-copy-row { flex-direction: column; } }
   </style>
 </head>
 <body>
@@ -1420,7 +1448,7 @@ body.has-whatsapp-float {
           <div class="hero-chips">
             <span class="chip">Presencial: <b>R$ 40</b> de sinal + <b>R$ 50</b> no dia</span>
             <span class="chip">Online: <b>R$ 90</b> integral no site</span>
-            <span class="chip">Pagamento aprovado <b>automaticamente</b>, sem comprovante</span>
+            <span class="chip">Pix <b>Nubank</b> com comprovante ou cartão <b>InfinitePay</b></span>
           </div>
         </div>
       </div>
@@ -1480,8 +1508,13 @@ body.has-whatsapp-float {
                 <div class="summary-row"><span>Sinal agora</span><b>R$ 40,00</b></div>
                 <div class="summary-row"><span>No dia</span><b>R$ 50,00</b></div>
                 <div class="summary-row total"><span>Total</span><b>R$ 90,00</b></div>
-                <div class="summary-note">💡 <b>R$ 40 agora</b> por Pix ou cartão na InfinitePay + <b>R$ 50 no dia</b>. Reserva pré-reservada por <b id="pending-minutes">15 minutos</b>.</div>
-                <div style="height:16px"></div>
+                <div class="summary-note">💡 <b>R$ 40 agora</b> + <b>R$ 50 no dia</b>. Pix Nubank segura a vaga por <b id="pix-pending-minutes">2 horas</b> para pagar e enviar o comprovante; cartão segura por <b id="pending-minutes">15 minutos</b>.</div>
+                <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento do sinal">
+                  <label class="payment-option"><input type="radio" name="booking-payment" value="pix_nubank" checked>
+                    <span><b>⚡ Pix Nubank manual · R$ 40,00</b><small>Chave sueninhaa.marinho@gmail.com. QR Code e copia e cola na próxima tela. Envie o comprovante pelo site ou WhatsApp; o treinador confirma manualmente.</small></span></label>
+                  <label class="payment-option"><input type="radio" name="booking-payment" value="cartao">
+                    <span><b>💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay só para cartão, com taxas repassadas. Para Pix, use a opção Nubank acima.</small></span></label>
+                </div>
                 <button id="btn-submit" class="btn btn-gold btn-block" disabled>🔒 Reservar e pagar o sinal</button>
               </div>
             </div>
@@ -1523,8 +1556,13 @@ body.has-whatsapp-float {
                 <div class="summary-row"><span>Consultoria completa</span><b>R$ 90,00</b></div>
                 <div class="summary-row"><span>Sinal</span><b>R$ 0,00</b></div>
                 <div class="summary-row total"><span>Total no site</span><b>R$ 90,00</b></div>
-                <div class="summary-note">💻 <b>R$ 90 integral</b> por Pix ou cartão. Sem sinal e sem horário presencial.</div>
-                <div style="height:16px"></div>
+                <div class="summary-note">💻 <b>R$ 90 integral</b>. Sem sinal e sem horário presencial.</div>
+                <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento da consultoria online">
+                  <label class="payment-option"><input type="radio" name="online-payment" value="pix_nubank" checked>
+                    <span><b>⚡ Pix Nubank manual · R$ 90,00</b><small>Chave sueninhaa.marinho@gmail.com. QR Code e copia e cola na próxima tela. Envie o comprovante pelo site ou WhatsApp; o treinador confirma manualmente.</small></span></label>
+                  <label class="payment-option"><input type="radio" name="online-payment" value="cartao">
+                    <span><b>💳 Cartão InfinitePay · R$ 90,00 + taxas</b><small>Checkout InfinitePay só para cartão, com taxas repassadas. Para Pix, use a opção Nubank acima.</small></span></label>
+                </div>
                 <button id="btn-online-submit" class="btn btn-gold btn-block">📤 Enviar e pagar R$ 90,00</button>
               </div>
             </div>
@@ -1536,8 +1574,8 @@ body.has-whatsapp-float {
         <h2 class="section-title">Como <span class="gold">funciona</span></h2>
         <div class="cards-4">
           <div class="info-card"><h3>📅 1. Escolha</h3><p>Calendário com dias, horários e feriados atualizados.</p></div>
-          <div class="info-card"><h3>💰 2. Pague</h3><p>Sinal presencial de R$ 40 ou consultoria online de R$ 90.</p></div>
-          <div class="info-card"><h3>✅ 3. Confirmação</h3><p>Aprovação automática no site, sem enviar comprovante.</p></div>
+          <div class="info-card"><h3>💰 2. Pague</h3><p>Pix Nubank com QR/comprovante ou cartão InfinitePay. Sinal presencial de R$ 40 ou online de R$ 90.</p></div>
+          <div class="info-card"><h3>✅ 3. Confirmação</h3><p>Cartão aprova automaticamente. Pix Nubank confirma após o treinador ver o comprovante.</p></div>
           <div class="info-card"><h3>⏰ 4. Acompanhamento</h3><p>Consulte pelo WhatsApp e receba o resultado online quando ficar pronto.</p></div>
         </div>
       </div></div>
@@ -1618,6 +1656,10 @@ body.has-whatsapp-float {
 
         <div id="admin-dashboard" class="hidden">
           <div id="admin-finance" class="finance-grid" aria-live="polite"></div>
+          <section id="admin-pix-pending" class="admin-pix-pending" aria-live="polite">
+            <h3>⚡ Pix Nubank aguardando confirmação</h3>
+            <p class="muted">Carregando comprovantes…</p>
+          </section>
           <div id="admin-charts" class="charts-grid" aria-live="polite"></div>
           <div class="toolbar">
             <button class="btn btn-outline btn-sm" data-admin-tab="agenda">Agenda</button>
@@ -1770,11 +1812,21 @@ body.has-whatsapp-float {
     const brl = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const fmtDate = (key) => key ? key.split('-').reverse().join('/') : '';
     const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('pt-BR') : '—';
-    const methodLabel = (m) => m === 'pix' ? 'Pix' : m === 'cartao' ? 'Cartão de crédito' : m === 'manual' ? 'Manual (painel)' : '—';
+    const methodLabel = (m, provider) => m === 'pix_nubank' || provider === 'nubank' ? 'Pix Nubank'
+      : m === 'pix' ? (provider === 'infinitepay' ? 'Pix (histórico)' : 'Pix')
+      : m === 'cartao' ? 'Cartão InfinitePay'
+      : m === 'manual' ? 'Manual (painel)' : '—';
+    const paymentLabel = (row) => methodLabel(row?.payment_method, row?.payment_provider);
+    const confirmationLabel = (row) => ({
+      awaiting_receipt: 'Aguardando comprovante Pix',
+      receipt_received: 'Comprovante recebido · aguardando confirmação',
+      confirmed: 'Pix confirmado pelo treinador',
+      rejected: 'Pix rejeitado',
+    }[row?.payment_confirmation_status] || '');
     const statusLabel = (s) => ({
       livre: 'Livre', ultimas: 'Últimas vagas', lotado: 'Lotado', fechado: 'Fechado',
-      feriado: 'Feriado', bloqueado: 'Bloqueado', pending: 'Pendente', paid: 'Aprovado', confirmed: 'Confirmado',
-      cancelled: 'Cancelado', expired: 'Expirado', pending_payment: 'Aguardando pagamento',
+      feriado: 'Feriado', bloqueado: 'Bloqueado', pending: 'Pendente', paid: 'Aprovado', confirmed: 'Confirmado', expired: 'Expirado',
+      cancelled: 'Cancelado', pending_payment: 'Aguardando pagamento',
       ready: 'Avaliação pronta',
     }[s] || s);
     const goalLabel = (g) => ({
@@ -1786,6 +1838,112 @@ body.has-whatsapp-float {
       ? ({ paid: 'Sinal já pago (manual)', pay_on_day: 'Sinal pagará no dia', pending: 'Sinal pendente' }[b.deposit_status] || 'Manual')
       : '';
     const bookingMeta = (b) => [depositLabel(b), b?.notes ? `Obs.: ${b.notes}` : ''].filter(Boolean).join(' · ');
+
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(`${label} copiado.`, 'success');
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+        toast(`${label} copiado.`, 'success');
+      }
+    }
+
+    function pixPanel(row, type, whatsapp) {
+      const pix = row?.pix;
+      if (!pix) return '';
+      const receipt = pix.receipt_uploaded
+        ? `<p class="form-hint">✅ Comprovante enviado em ${fmtDateTime(pix.receipt_uploaded_at)}. Aguardando o treinador confirmar. Você pode reenviar se mandou o arquivo errado.</p>`
+        : '<p class="form-hint">Depois de pagar, envie o comprovante aqui pelo site (imagem ou PDF, até 8 MB) ou pelo WhatsApp.</p>';
+      return `<div class="pix-panel" data-pix-panel="${type}" data-nsu="${esc(row.order_nsu)}">
+        <h3>⚡ Pix Nubank manual · ${esc(pix.amount_text)}</h3>
+        <p class="muted">Pague exatamente <b>${esc(pix.amount_text)}</b> para a chave abaixo.
+          Identificador da ${type === 'online' ? 'consultoria' : 'reserva'}:
+          <b>${esc(pix.identifier)}</b> (vai no QR/copia e cola; se o banco pedir descrição, coloque esse identificador).</p>
+        <div class="pix-grid">
+          <div class="pix-qr">${pix.qr_svg}<div class="form-hint">Aponte a câmera do banco para o QR Code</div></div>
+          <div>
+            <b>Chave Pix Nubank (e-mail)</b>
+            <div class="pix-copy-row"><code>${esc(pix.key)}</code>
+              <button type="button" class="btn btn-outline btn-sm" data-copy-pix="${esc(pix.key)}" data-copy-label="Chave Pix">Copiar chave</button></div>
+            <b>Pix copia e cola</b>
+            <div class="pix-copy-row"><textarea readonly aria-label="Pix copia e cola">${esc(pix.copia_e_cola)}</textarea>
+              <button type="button" class="btn btn-gold btn-sm" data-copy-pix="${esc(pix.copia_e_cola)}" data-copy-label="Pix copia e cola">Copiar código</button></div>
+            <p class="form-hint">⏰ Prazo: pague e envie o comprovante até <b>${fmtDateTime(pix.expires_at)}</b>.
+              A confirmação é manual pelo treinador; o valor só entra como recebido depois que ele confirmar.</p>
+            ${receipt}
+            <div class="receipt-upload">
+              <b>📎 Enviar comprovante pelo site</b>
+              <input type="file" data-receipt-file accept="image/jpeg,image/png,image/webp,application/pdf">
+              <div class="pix-actions">
+                <button type="button" class="btn btn-gold btn-sm" data-upload-receipt>Enviar comprovante</button>
+                <a class="btn btn-whatsapp btn-sm" target="_blank" rel="noopener noreferrer" href="${esc(pix.whatsapp_url)}">Enviar pelo WhatsApp</a>
+                <button type="button" class="btn btn-outline btn-sm" data-switch-card>Prefiro cartão InfinitePay</button>
+              </div>
+              <p class="form-hint">O comprovante fica privado e só o treinador vê no painel. WhatsApp do treinador: +55 61 99183-6535.</p>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function bindPixPanels(root, whatsapp, refresh) {
+      $$('[data-copy-pix]', root).forEach((btn) => btn.addEventListener('click', () =>
+        copyText(btn.dataset.copyPix, btn.dataset.copyLabel || 'Texto')));
+      $$('[data-pix-panel]', root).forEach((panel) => {
+        const type = panel.dataset.pixPanel;
+        const nsu = panel.dataset.nsu;
+        panel.querySelector('[data-upload-receipt]')?.addEventListener('click', async (event) => {
+          const input = panel.querySelector('[data-receipt-file]');
+          const file = input?.files?.[0];
+          if (!file) return toast('Selecione o comprovante do Pix.', 'error');
+          if (file.size > 8 * 1024 * 1024) return toast('O comprovante deve ter no máximo 8 MB.', 'error');
+          const fd = new FormData();
+          fd.append('whatsapp', whatsapp);
+          fd.append('comprovante', file);
+          const btn = event.currentTarget;
+          btn.disabled = true;
+          try {
+            const path = type === 'online'
+              ? `/api/online/order/${encodeURIComponent(nsu)}/pix-receipt`
+              : `/api/booking/${encodeURIComponent(nsu)}/pix-receipt`;
+            const data = await api(path, { method: 'POST', body: fd });
+            toast(data.message || 'Comprovante enviado.', 'success');
+            if (refresh) refresh();
+          } catch (err) {
+            toast(err.message, 'error');
+            btn.disabled = false;
+          }
+        });
+        panel.querySelector('[data-switch-card]')?.addEventListener('click', async (event) => {
+          if (!confirm('Trocar para cartão InfinitePay? No link, pague só no cartão (taxas repassadas). Para Pix, continue nesta tela Nubank.')) return;
+          const btn = event.currentTarget;
+          btn.disabled = true;
+          try {
+            const path = type === 'online'
+              ? `/api/online/order/${encodeURIComponent(nsu)}/retry`
+              : `/api/booking/${encodeURIComponent(nsu)}/retry`;
+            const data = await api(path, {
+              method: 'POST', body: { whatsapp, payment_method: 'cartao' },
+            });
+            window.location.href = checkoutUrl(data.checkout_url);
+          } catch (err) {
+            toast(err.message, 'error');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function paymentChoice(name) {
+      return document.querySelector(`input[name="${name}"]:checked`)?.value || 'pix_nubank';
+    }
 
     function toast(message, type = 'info') {
       const el = document.createElement('div');
@@ -1957,12 +2115,20 @@ body.has-whatsapp-float {
       const btn = $('btn-submit');
       btn.disabled = true; btn.textContent = 'Reservando…';
       try {
+        const choice = paymentChoice('booking-payment');
         const data = await api('/api/booking/create', {
           method: 'POST',
-          body: { date: state.selectedDate, time: state.selectedTime, name, whatsapp },
+          body: {
+            date: state.selectedDate, time: state.selectedTime, name, whatsapp,
+            payment_method: choice,
+          },
         });
         sessionStorage.setItem('mm_booking_whatsapp', whatsapp);
-        window.location.href = checkoutUrl(data.checkout_url);
+        if (choice === 'pix_nubank') {
+          window.location.hash = `#/retorno?nsu=${encodeURIComponent(data.order_nsu)}`;
+        } else {
+          window.location.href = checkoutUrl(data.checkout_url);
+        }
       } catch (err) {
         toast(err.message, 'error');
         btn.disabled = false; btn.textContent = '🔒 Reservar e pagar o sinal';
@@ -1991,6 +2157,8 @@ body.has-whatsapp-float {
       fd.append('age', $('o-age').value);
       fd.append('goal', $('o-goal').value);
       fd.append('history', $('o-history').value.trim());
+      const choice = paymentChoice('online-payment');
+      fd.append('payment_method', choice);
       fd.append('foto_frente', photoInputs[0].files[0]);
       fd.append('foto_lado', photoInputs[1].files[0]);
       fd.append('foto_costas', photoInputs[2].files[0]);
@@ -2000,7 +2168,11 @@ body.has-whatsapp-float {
         const data = await api('/api/online/order', { method: 'POST', body: fd });
         sessionStorage.setItem('mm_online_nsu', data.order_nsu);
         sessionStorage.setItem('mm_online_whatsapp', whatsapp);
-        window.location.href = checkoutUrl(data.checkout_url);
+        if (choice === 'pix_nubank') {
+          window.location.hash = `#/retorno?nsu=${encodeURIComponent(data.order_nsu)}&type=online`;
+        } else {
+          window.location.href = checkoutUrl(data.checkout_url);
+        }
       } catch (err) {
         toast(err.message, 'error');
         btn.disabled = false; btn.textContent = '📤 Enviar e pagar R$ 90,00';
@@ -2009,17 +2181,23 @@ body.has-whatsapp-float {
 
     // ---------- Área do cliente ----------
     function bookingCard(b, whatsapp) {
+      const isPix = b.payment_method === 'pix_nubank' || b.payment_provider === 'nubank';
       const actions = b.status === 'pending'
-        ? `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar sinal</button>
+        ? `${isPix ? '' : `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar no cartão</button>
+           <button class="btn btn-outline btn-sm" data-pix-booking="${esc(b.order_nsu)}">Pagar Pix Nubank</button>`}
            <button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>`
         : ['paid', 'confirmed'].includes(b.status)
           ? `<button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>` : '';
-      return `<div class="booking-item"><div class="bi-main">
+      return `<div class="booking-item" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div class="bi-main">
         <div class="bi-name">${esc(b.name)} · Avaliação presencial</div>
-        <div class="bi-meta">📅 ${fmtDate(b.date)} às <b>${esc(b.time)}</b></div>
-        <div class="bi-meta">💳 ${b.status === 'paid' ? `Sinal ${brl(b.amount_paid)} · ${methodLabel(b.payment_method)} · Restante no dia R$ 50,00` : `${esc(depositLabel(b) || 'Sinal pendente')} · Total no dia R$ 90,00`}</div>
+        <div class="bi-meta">📅 ${fmtDate(b.date)} às <b>${esc(b.time)}</b> · Reserva ${esc(b.order_nsu)}</div>
+        <div class="bi-meta">💳 ${b.status === 'paid' ? `Sinal ${brl(b.amount_paid)} · ${paymentLabel(b)} · Restante no dia R$ 50,00` : `${esc(confirmationLabel(b) || depositLabel(b) || 'Sinal pendente')} · ${paymentLabel(b)} · Total no dia R$ 90,00`}</div>
         ${b.paid_at ? `<div class="bi-meta">✓ Aprovado em ${fmtDateTime(b.paid_at)}</div>` : ''}
-        </div><div class="bi-side"><span class="badge">${statusLabel(b.status)}</span><div class="cell-actions">${actions}</div></div></div>`;
+        </div><div class="bi-side"><span class="badge">${statusLabel(b.status)}</span><div class="cell-actions">${actions}</div></div></div>
+        ${b.status === 'pending' && isPix ? pixPanel(b, 'booking', whatsapp) : ''}
+        </div>`;
     }
 
     function onlineCard(o, whatsapp) {
@@ -2040,21 +2218,34 @@ body.has-whatsapp-float {
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
           <div><div class="bi-name">${esc(o.name)} · Consultoria online</div>
           <div class="bi-meta">Pedido ${esc(o.order_nsu)} · ${fmtDateTime(o.created_at)}</div>
-          <div class="bi-meta">💳 ${brl(o.amount)} · ${methodLabel(o.payment_method)}</div>
+          <div class="bi-meta">💳 ${brl(o.amount)} · ${paymentLabel(o)}${confirmationLabel(o) ? ` · ${esc(confirmationLabel(o))}` : ''}</div>
           ${o.paid_at ? `<div class="bi-meta">✓ Aprovado em ${fmtDateTime(o.paid_at)}</div>` : ''}</div>
           <div><span class="badge">${statusLabel(o.status)}</span>
-          ${o.status === 'pending_payment' ? `<div style="margin-top:8px"><button class="btn btn-gold btn-sm" data-pay-online="${esc(o.order_nsu)}">Pagar R$ 90,00</button></div>` : ''}</div>
-        </div>${photos}${result}</div>`;
+          ${['pending_payment', 'expired'].includes(o.status) && !(o.payment_method === 'pix_nubank' || o.payment_provider === 'nubank')
+            ? `<div style="margin-top:8px"><button class="btn btn-gold btn-sm" data-pay-online="${esc(o.order_nsu)}">Pagar no cartão</button>
+               <button class="btn btn-outline btn-sm" data-pix-online="${esc(o.order_nsu)}">Pagar Pix Nubank</button></div>` : ''}</div>
+        </div>${['pending_payment', 'expired'].includes(o.status) ? pixPanel(o, 'online', whatsapp) : ''}${photos}${result}</div>`;
     }
 
     function bindCustomerActions(root, whatsapp, refresh) {
+      bindPixPanels(root, whatsapp, refresh);
       $$('[data-pay-booking]', root).forEach((btn) => btn.addEventListener('click', async () => {
         btn.disabled = true;
         try {
           const data = await api(`/api/booking/${encodeURIComponent(btn.dataset.payBooking)}/retry`, {
-            method: 'POST', body: { whatsapp },
+            method: 'POST', body: { whatsapp, payment_method: 'cartao' },
           });
           window.location.href = checkoutUrl(data.checkout_url);
+        } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+      }));
+      $$('[data-pix-booking]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await api(`/api/booking/${encodeURIComponent(btn.dataset.pixBooking)}/retry`, {
+            method: 'POST', body: { whatsapp, payment_method: 'pix_nubank' },
+          });
+          toast('Pix Nubank aberto abaixo: pague e envie o comprovante.', 'success');
+          refresh();
         } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
       }));
       $$('[data-cancel-booking]', root).forEach((btn) => btn.addEventListener('click', async () => {
@@ -2070,9 +2261,19 @@ body.has-whatsapp-float {
         btn.disabled = true;
         try {
           const data = await api(`/api/online/order/${encodeURIComponent(btn.dataset.payOnline)}/retry`, {
-            method: 'POST', body: { whatsapp },
+            method: 'POST', body: { whatsapp, payment_method: 'cartao' },
           });
           window.location.href = checkoutUrl(data.checkout_url);
+        } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+      }));
+      $$('[data-pix-online]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await api(`/api/online/order/${encodeURIComponent(btn.dataset.pixOnline)}/retry`, {
+            method: 'POST', body: { whatsapp, payment_method: 'pix_nubank' },
+          });
+          toast('Pix Nubank aberto abaixo: pague e envie o comprovante.', 'success');
+          refresh();
         } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
       }));
       $$('[data-upload-photos]', root).forEach((btn) => btn.addEventListener('click', async () => {
@@ -2121,7 +2322,10 @@ body.has-whatsapp-float {
         bindCustomerActions($('my-results'), whatsapp, searchMine);
         if (bookings.bookings.some((b) => b.status === 'pending') ||
             online.orders.some((o) => o.status === 'pending_payment')) {
-          state.timers.push(setInterval(searchMine, 15000));
+          state.timers.push(setInterval(() => {
+            const hasFile = $$('#my-results input[type="file"]').some((input) => input.files?.[0]);
+            if (!hasFile) searchMine();
+          }, 15000));
         }
       } catch (err) {
         $('my-results').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
@@ -2141,7 +2345,10 @@ body.has-whatsapp-float {
           : '<div class="empty-state">Nenhuma consultoria online encontrada.</div>';
         bindCustomerActions($('online-results'), whatsapp, searchOnline);
         if (data.orders.some((o) => o.status === 'pending_payment')) {
-          state.timers.push(setInterval(searchOnline, 15000));
+          state.timers.push(setInterval(() => {
+            const hasFile = $$('#online-results input[type="file"]').some((input) => input.files?.[0]);
+            if (!hasFile) searchOnline();
+          }, 15000));
         }
       } catch (err) {
         $('online-results').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
@@ -2193,11 +2400,31 @@ body.has-whatsapp-float {
               <p><a class="btn btn-gold" href="#/agendar">Agendar novamente</a></p></div>`;
             return;
           }
+          const isPix = data.payment_method === 'pix_nubank' || data.payment_provider === 'nubank';
+          if (isPix) {
+            const whatsapp = sessionStorage.getItem(
+              type === 'online' ? 'mm_online_whatsapp' : 'mm_booking_whatsapp') || data.whatsapp || '';
+            const renderKey = `${data.status}:${data.payment_confirmation_status}:${data.receipt_uploaded_at || ''}:${data.expires_at || ''}`;
+            if (state.returnPixKey !== renderKey) {
+              state.returnPixKey = renderKey;
+              $('return-body').innerHTML = `<div class="result-card">
+                <div class="result-icon warn">⏳</div>
+                <h1>${data.receipt_uploaded ? 'Comprovante enviado!' : 'Pague no Pix Nubank'}</h1>
+                <p>${data.receipt_uploaded
+                  ? 'Aguardando o treinador confirmar o recebimento. Esta tela atualiza quando ele confirmar.'
+                  : 'Use o QR Code ou copia e cola abaixo e envie o comprovante pelo site ou WhatsApp.'}</p>
+                ${pixPanel(data, type, whatsapp)}
+                <p style="margin-top:16px"><a class="btn btn-outline" href="${type === 'online' ? '#/online' : '#/meus-agendamentos'}">Minha área</a></p>
+                </div>`;
+              bindPixPanels($('return-body'), whatsapp, () => { state.returnPixKey = null; poll(); });
+            }
+            return;
+          }
           $('return-body').innerHTML = `<div class="result-card"><div class="result-icon warn">⏳</div>
-            <h1>Pagamento ainda não identificado</h1>
-            <p>Estamos verificando automaticamente com a InfinitePay, sem precisar de comprovante.</p>
-            ${type === 'booking' && data.checkout_url
-              ? `<p><a class="btn btn-gold" href="${esc(checkoutUrl(data.checkout_url))}">Ir para o pagamento</a></p>` : ''}
+            <h1>Pagamento no cartão ainda não identificado</h1>
+            <p>Estamos verificando automaticamente com a InfinitePay. No link de pagamento, pague só no cartão; para Pix, volte e escolha Pix Nubank.</p>
+            ${data.checkout_url
+              ? `<p><a class="btn btn-gold" href="${esc(checkoutUrl(data.checkout_url))}">Ir para o cartão InfinitePay</a></p>` : ''}
             </div>`;
         } catch (err) {
           clearTimers();
@@ -2224,10 +2451,10 @@ body.has-whatsapp-float {
         $('checkout-body').innerHTML = `<div class="result-card">
           <div class="label">${type === 'online' ? 'Consultoria online completa' : 'Sinal da avaliação presencial'}</div>
           <h1>${brl(amount)}</h1>
-          <p>Ambiente de demonstração: nenhuma cobrança real.</p>
+          <p>Ambiente de demonstração do <b>cartão InfinitePay</b>: nenhuma cobrança real.
+             Pix é Nubank manual, com QR/comprovante no site — não é simulado aqui.</p>
           <div class="pay-methods">
-            <button class="pay-method" data-demo-method="pix">⚡ Pagar com Pix</button>
-            <button class="pay-method" data-demo-method="cartao">💳 Pagar com cartão</button>
+            <button class="pay-method" data-demo-method="cartao">💳 Pagar com cartão (demo)</button>
           </div></div>`;
         $$('[data-demo-method]').forEach((btn) => btn.addEventListener('click', async () => {
           btn.disabled = true;
@@ -2270,6 +2497,7 @@ body.has-whatsapp-float {
         $('manual-date').max = `${lastMonth}-${String(lastDay).padStart(2, '0')}`;
       }
       loadAdminFinance();
+      loadAdminPixPending();
       loadManualSlots();
       const monthSelect = $('admin-history-month');
       if (state.window && monthSelect.options.length <= 1) {
@@ -2284,7 +2512,7 @@ body.has-whatsapp-float {
         const session = await api('/api/admin/session');
         $('admin-demo-banner').innerHTML = session.demoPayments || session.demoWhatsapp
           ? `<div class="demo-banner">🧪 <span><b>Modo demonstração:</b> ${[
-              session.demoPayments ? 'pagamentos simulados' : '',
+              session.demoPayments ? 'cartão simulado (Pix Nubank manual)' : '',
               session.demoWhatsapp ? 'WhatsApp em modo registro' : '',
             ].filter(Boolean).join(' · ')}</span></div>`
           : '';
@@ -2380,12 +2608,18 @@ body.has-whatsapp-float {
         <span>${label}</span><b>${brl(item.amount)}</b>
         <small>${item.count} pagamento(s)${hint ? ` · ${hint}` : ''}</small></div>`;
       $('admin-finance').innerHTML = [
-        card('Total recebido', data.received.total, 'presencial + online + manual'),
+        card('Total recebido', data.received.total, 'só confirmado/recebido'),
         card('Recebido no mês atual', data.received.currentMonth),
         card('Recebido hoje', data.received.today),
-        card('Presencial pelo site', data.received.presencial, 'sinais de R$ 40'),
-        card('Online', data.received.online, 'R$ 90 integral'),
+        card('Pix Nubank confirmado', data.received.pixNubank || { amount: 0, count: 0 }, 'manual, com comprovante'),
+        card('Presencial cartão/site', data.received.presencial, 'sinais de R$ 40'),
+        card('Online cartão', data.received.online, 'R$ 90 integral'),
         card('Manual já pago', data.received.manual, 'lançado pelo painel'),
+        `<div class="finance-card"><span>Pix aguardando confirmação</span>
+          <b>${brl(data.receivable.pixAwaitingConfirmation?.amount || 0)}</b>
+          <small>${data.receivable.pixAwaitingConfirmation?.count || 0} pendente(s) ·
+          ${data.receivable.pixAwaitingConfirmation?.receiptsReceived || 0} comprovante(s) recebido(s) ·
+          ainda não entra no total</small></div>`,
         `<div class="finance-card"><span>A receber no dia</span>
           <b>${brl(data.receivable.expectedAtAppointments.amount)}</b>
           <small>${data.receivable.remainingOnDay.count} restante(s) de R$ 50 ·
@@ -2398,9 +2632,10 @@ body.has-whatsapp-float {
       const box = $('admin-charts');
       if (!charts) { box.innerHTML = ''; return; }
       const legend = `<div class="chart-legend">
-        <span><i class="legend-dot bar-presencial"></i>Presencial site</span>
-        <span><i class="legend-dot bar-manual"></i>Manual</span>
-        <span><i class="legend-dot bar-online"></i>Online</span>
+        <span><i class="legend-dot bar-pix_nubank"></i>Pix Nubank</span>
+        <span><i class="legend-dot bar-presencial"></i>Presencial cartão/site</span>
+        <span><i class="legend-dot bar-manual"></i>Manual painel</span>
+        <span><i class="legend-dot bar-online"></i>Online cartão</span>
       </div>`;
       const chart = (title, buckets, best, emptyText) => {
         const max = Math.max(0, ...(buckets || []).map((bucket) => bucket.amount));
@@ -2419,7 +2654,7 @@ body.has-whatsapp-float {
           return `<div class="bar-column${isBest ? ' best' : ''}">
             <div class="bar-value">${bucket.amount ? `${brl(bucket.amount)}<br>${bucket.count} aval.` : '—'}</div>
             <div class="bar-track" role="img" aria-label="${esc(bucket.label)}: ${brl(bucket.amount)}, ${bucket.count} avaliações">
-              ${segment('presencial')}${segment('manual')}${segment('online')}
+              ${segment('pix_nubank')}${segment('presencial')}${segment('manual')}${segment('online')}
             </div>
             <div class="bar-label">${isBest ? '★ ' : ''}${esc(bucket.label)}</div>
           </div>`;
@@ -2437,6 +2672,76 @@ body.has-whatsapp-float {
         chart('Últimos 6 meses', charts.recentMonths, charts.bestMonth,
           'Sem vendas recebidas nos últimos 6 meses.'),
       ].join('');
+    }
+
+
+    async function openAdminReceipt(type, id) {
+      const win = window.open('', '_blank');
+      try {
+        const blob = await apiBlob(`/api/admin/pix-receipt/${type}/${id}`);
+        const url = URL.createObjectURL(blob);
+        if (win) win.location.href = url; else window.location.href = url;
+      } catch (err) {
+        if (win) win.close();
+        toast(err.message, 'error');
+      }
+    }
+
+    function renderAdminPixPending(items) {
+      const box = $('admin-pix-pending');
+      const receipts = items.filter((item) => item.receipt).length;
+      box.innerHTML = `<h3>⚡ Pix Nubank aguardando confirmação (${items.length})</h3>
+        <p class="muted">${receipts} comprovante(s) enviado(s) pelo site. Pix só entra no total recebido depois que você confirmar aqui.</p>
+        ${items.length ? items.map((item) => `<div class="booking-item" style="margin-top:12px">
+          <div class="bi-main">
+            <div class="bi-name">${esc(item.name)} · ${item.type === 'online' ? 'Consultoria online' : 'Avaliação presencial'} · ${brl(item.amount)}</div>
+            <div class="bi-meta">📱 ${esc(item.whatsapp)} · Identificador ${esc(item.order_nsu)}
+              ${item.date ? `· 📅 ${fmtDate(item.date)} às ${esc(item.time)}` : ''}</div>
+            <div class="bi-meta">${item.receipt
+              ? `📎 Comprovante enviado em ${fmtDateTime(item.receipt.uploaded_at)} (${esc(item.receipt.mime || 'arquivo')})`
+              : '⏳ Aguardando comprovante (site ou WhatsApp)'} · prazo ${fmtDateTime(item.expires_at)}</div>
+          </div>
+          <div class="bi-side"><div class="cell-actions">
+            ${item.receipt ? `<button class="btn btn-outline btn-sm" data-admin-receipt="${item.type}:${item.id}">Ver comprovante</button>` : ''}
+            <button class="btn btn-gold btn-sm" data-admin-pix-confirm="${item.type}:${item.id}">Confirmar recebimento Pix</button>
+            <button class="btn btn-danger btn-sm" data-admin-pix-reject="${item.type}:${item.id}">Rejeitar/cancelar</button>
+          </div></div>
+        </div>`).join('') : '<div class="empty-state">Nenhum Pix Nubank aguardando confirmação.</div>'}`;
+      $$('[data-admin-receipt]', box).forEach((btn) => btn.addEventListener('click', () => {
+        const [type, id] = btn.dataset.adminReceipt.split(':');
+        openAdminReceipt(type, id);
+      }));
+      const act = async (btn, action) => {
+        const [type, id] = (action === 'confirm' ? btn.dataset.adminPixConfirm : btn.dataset.adminPixReject).split(':');
+        const label = action === 'confirm' ? 'Confirmar que o Pix caiu na conta Nubank?' : 'Rejeitar/cancelar este Pix? A vaga/pedido será liberado/cancelado.';
+        if (!confirm(label)) return;
+        btn.disabled = true;
+        try {
+          const data = await api(`/api/admin/pix/${type}/${id}/${action}`, { method: 'POST', body: {} });
+          toast(action === 'confirm' ? 'Pix confirmado e lançado no total recebido.' : 'Pix rejeitado/cancelado.', 'success');
+          if (data.finance) { renderAdminFinance(data.finance); renderAdminCharts(data.finance.charts); }
+          renderAdminPixPending(data.pixPending || []);
+          loadAdminAgenda();
+          loadManualSlots();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      };
+      $$('[data-admin-pix-confirm]', box).forEach((btn) =>
+        btn.addEventListener('click', () => act(btn, 'confirm')));
+      $$('[data-admin-pix-reject]', box).forEach((btn) =>
+        btn.addEventListener('click', () => act(btn, 'reject')));
+    }
+
+    async function loadAdminPixPending() {
+      try {
+        const data = await api('/api/admin/pix-pending');
+        renderAdminPixPending(data.items || []);
+      } catch (err) {
+        $('admin-pix-pending').innerHTML = `<h3>⚡ Pix Nubank aguardando confirmação</h3>
+          <div class="empty-state">${esc(err.message)}</div>`;
+      }
     }
 
     async function loadAdminFinance() {
@@ -2549,7 +2854,7 @@ body.has-whatsapp-float {
               <div class="bi-main"><div class="bi-name">${slot.time} · ${statusLabel(slot.status)}</div>
               ${slot.booking
                 ? `<div class="bi-meta"><b>${esc(slot.booking.name)}</b> · 📱 ${esc(slot.booking.whatsapp)}</div>
-                   <div class="bi-meta">💳 ${slot.booking.status === 'paid' ? brl(slot.booking.amount_paid) : 'Sinal não recebido'} · ${methodLabel(slot.booking.payment_method)} · ${statusLabel(slot.booking.status)}${slot.booking.paid_at ? ` · aprovado ${fmtDateTime(slot.booking.paid_at)}` : ''}</div>
+                   <div class="bi-meta">💳 ${slot.booking.status === 'paid' ? brl(slot.booking.amount_paid) : 'Sinal não recebido'} · ${paymentLabel(slot.booking)} · ${statusLabel(slot.booking.status)}${slot.booking.paid_at ? ` · aprovado ${fmtDateTime(slot.booking.paid_at)}` : ''}</div>
                    ${bookingMeta(slot.booking) ? `<div class="bi-meta">${esc(bookingMeta(slot.booking))}</div>` : ''}`
                 : '<div class="bi-meta">Vago</div>'}
               </div><div class="bi-side">${slot.booking ? adminBookingActions(slot.booking)
@@ -2613,7 +2918,7 @@ body.has-whatsapp-float {
           <div class="booking-item" style="flex-direction:column;align-items:stretch">
             <div class="bi-name">${fmtDate(date)} · ${byDay[date].length} cliente(s)</div>
             ${byDay[date].map((b) => `<div class="bi-meta">${b.time} — <b>${esc(b.name)}</b> · 📱 ${esc(b.whatsapp)} ·
-              ${b.status === 'paid' ? brl(b.amount_paid) : 'Sinal não recebido'} · ${methodLabel(b.payment_method)} · ${statusLabel(b.status)}
+              ${b.status === 'paid' ? brl(b.amount_paid) : 'Sinal não recebido'} · ${paymentLabel(b)} · ${statusLabel(b.status)}
               ${bookingMeta(b) ? `· ${esc(bookingMeta(b))}` : ''}
               ${b.paid_at ? `· aprovado ${fmtDateTime(b.paid_at)}` : ''} ${adminBookingActions(b)}</div>`).join('')}
           </div>`).join('') || '<div class="empty-state">Nenhum agendamento no período.</div>';
@@ -2646,6 +2951,14 @@ body.has-whatsapp-float {
           return `<div class="booking-item" style="flex-direction:column;align-items:stretch">
             <div class="bi-name">${esc(o.name)} · ${statusLabel(o.status)} · R$ 90,00</div>
             <div class="bi-meta">📱 ${esc(o.whatsapp)} · Pedido ${esc(o.order_nsu)} · ${fmtDateTime(o.created_at)}</div>
+            <div class="bi-meta">💳 ${paymentLabel(o)}${confirmationLabel(o) ? ` · ${esc(confirmationLabel(o))}` : ''}
+              ${o.receipt ? `· 📎 comprovante ${fmtDateTime(o.receipt.uploaded_at)}` : ''}</div>
+            ${(o.payment_method === 'pix_nubank' || o.payment_provider === 'nubank') && ['pending_payment', 'expired'].includes(o.status)
+              ? `<div class="pix-actions">
+                  ${o.receipt ? `<button class="btn btn-outline btn-sm" data-admin-receipt="online:${o.id}">Ver comprovante</button>` : ''}
+                  <button class="btn btn-gold btn-sm" data-admin-pix-confirm="online:${o.id}">Confirmar recebimento Pix</button>
+                  <button class="btn btn-danger btn-sm" data-admin-pix-reject="online:${o.id}">Rejeitar/cancelar</button>
+                </div>` : ''}
             <div class="bi-meta">⚖️ ${o.weight_kg ?? '—'} kg · 📏 ${o.height_cm ?? '—'} cm · 🎂 ${o.age ?? '—'} anos · 🎯 ${goalLabel(o.goal)}</div>
             ${o.history ? `<div class="bi-meta">📝 ${esc(o.history)}</div>` : ''}
             <div class="online-photos">${photos}</div>${finish}</div>`;
@@ -2666,6 +2979,26 @@ body.has-whatsapp-float {
             if (win) win.location.href = url; else window.location.href = url;
           } catch (err) { if (win) win.close(); toast(err.message, 'error'); }
         }));
+        $$('[data-admin-receipt]', $('admin-online')).forEach((btn) => btn.addEventListener('click', () => {
+          const [type, id] = btn.dataset.adminReceipt.split(':');
+          openAdminReceipt(type, id);
+        }));
+        const onlinePixAct = async (btn, action) => {
+          const [type, id] = (action === 'confirm' ? btn.dataset.adminPixConfirm : btn.dataset.adminPixReject).split(':');
+          if (!confirm(action === 'confirm' ? 'Confirmar que o Pix caiu na conta Nubank?' : 'Rejeitar/cancelar este Pix?')) return;
+          btn.disabled = true;
+          try {
+            const data = await api(`/api/admin/pix/${type}/${id}/${action}`, { method: 'POST', body: {} });
+            toast(action === 'confirm' ? 'Pix confirmado.' : 'Pix rejeitado/cancelado.', 'success');
+            if (data.finance) { renderAdminFinance(data.finance); renderAdminCharts(data.finance.charts); }
+            if (data.pixPending) renderAdminPixPending(data.pixPending);
+            loadAdminOnline();
+          } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+        };
+        $$('[data-admin-pix-confirm]', $('admin-online')).forEach((btn) =>
+          btn.addEventListener('click', () => onlinePixAct(btn, 'confirm')));
+        $$('[data-admin-pix-reject]', $('admin-online')).forEach((btn) =>
+          btn.addEventListener('click', () => onlinePixAct(btn, 'reject')));
         $$('[data-admin-ready]').forEach((btn) => btn.addEventListener('click', async () => {
           const text = $(`result-text-${btn.dataset.nsu}`).value.trim();
           const file = $(`result-file-${btn.dataset.nsu}`).files[0];
@@ -2718,15 +3051,16 @@ body.has-whatsapp-float {
         state.month = cfg.window.months.some((m) => m.key === todayMonth)
           ? todayMonth : cfg.window.months[0].key;
         $('pending-minutes').textContent = `${cfg.pendingMinutes} minutos`;
+        if ($('pix-pending-minutes')) $('pix-pending-minutes').textContent = cfg.pixPendingMinutes >= 60 ? `${cfg.pixPendingMinutes / 60} horas` : `${cfg.pixPendingMinutes} minutos`;
         if (cfg.demoPayments || cfg.demoWhatsapp) {
           $('demo-banner').innerHTML = `<div class="demo-banner">🧪 <span><b>Modo demonstração:</b> ${[
-            cfg.demoPayments ? 'pagamentos simulados' : '',
+            cfg.demoPayments ? 'cartão simulado (Pix Nubank manual)' : '',
             cfg.demoWhatsapp ? 'WhatsApp em modo registro' : '',
           ].filter(Boolean).join(' · ')}</span></div>`;
         }
         $('footer-mode').innerHTML = cfg.demoPayments
           ? '<span class="badge b-pending">Modo demonstração</span>'
-          : '<span class="badge b-paid">Pagamentos ao vivo via InfinitePay</span>';
+          : '<span class="badge b-paid">Pix Nubank manual + cartão InfinitePay</span>';
         await loadCalendar();
       } catch (err) {
         $('demo-banner').innerHTML = `<div class="demo-banner">⚠️ <span>${esc(err.message)}</span></div>`;
