@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MM Team Treinador — Agendamento de Avaliação Física</title>
+  <meta name="description" content="Agende sua avaliação física completa com o Treinador Marcos Menezes (MM Team). Presencial em Santo Antônio/RN ou consultoria online." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d4af37'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='28' font-weight='bold' text-anchor='middle' fill='%230a0a0c'%3EMM%3C/text%3E%3C/svg%3E" />
+  <!--
+    MM Team — HTML único para GitHub Pages (branch main, pasta root).
+    Atualização: edite este index.html e faça commit; o Pages republica.
+    Backend: Supabase Edge Function. Troque somente API_BASE_URL abaixo
+    pela URL pública da função. NUNCA coloque chave secreta neste arquivo.
+  -->
+  <script>
+    window.MM_CONFIG = {
+      API_BASE_URL: "https://nqttuefcealhideigpng.supabase.co/functions/v1/api"
+    };
+  </script>
+  <style>
+/* ============================================================
+   MM Team Treinador — Identidade visual
+   Preto, grafite/prata e dourado metálico
+   ============================================================ */
+
+:root {
+  --bg: #0a0a0c;
+  --bg-soft: #101014;
+  --card: #15151a;
+  --card-2: #1b1b22;
+  --border: #26262e;
+  --border-soft: #1f1f26;
+  --text: #ececf1;
+  --muted: #a2a2ac;
+  --muted-2: #7c7c86;
+  --gold: #d4af37;
+  --gold-light: #f1d98b;
+  --gold-deep: #9a7b1e;
+  --green: #4cc38a;
+  --amber: #e6b93d;
+  --red: #e5484d;
+  --gray: #7c7c86;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--gold); text-decoration: none; }
+a:hover { color: var(--gold-light); }
+
+img { max-width: 100%; }
+
+.container {
+  width: min(1120px, 92%);
+  margin: 0 auto;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(10, 10, 12, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: #0a0a0c;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 45%, var(--gold-deep) 100%);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+  letter-spacing: 0.5px;
+}
+
+.brand-text strong {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.brand-text span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.main-nav a {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.main-nav a:hover { color: var(--text); background: var(--card-2); }
+
+.main-nav a.nav-cta {
+  color: #0a0a0c;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+}
+
+.main-nav a.nav-cta:hover { color: #0a0a0c; filter: brightness(1.05); }
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  padding: 84px 0 64px;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 400px at 80% -10%, rgba(212, 175, 55, 0.14), transparent 60%),
+    radial-gradient(700px 380px at 10% 110%, rgba(120, 120, 135, 0.12), transparent 60%),
+    var(--bg);
+}
+
+.hero .eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 22px;
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5.4vw, 58px);
+  line-height: 1.08;
+  font-weight: 700;
+  max-width: 18ch;
+  margin-bottom: 18px;
+}
+
+.hero h1 .gold {
+  background: linear-gradient(100deg, var(--gold-light) 0%, var(--gold) 45%, var(--gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p.lead {
+  color: var(--muted);
+  font-size: 18px;
+  max-width: 56ch;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.chip {
+  font-size: 13px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 14px;
+}
+
+.chip b { color: var(--gold); }
+
+/* ---------- Botões ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.15s, background 0.15s, border-color 0.15s;
+  user-select: none;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+.btn-gold {
+  color: #0a0a0c;
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-deep) 100%);
+  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.28);
+}
+
+.btn-gold:hover:not(:disabled) { filter: brightness(1.07); color: #0a0a0c; }
+
+.btn-outline {
+  color: var(--text);
+  background: transparent;
+  border-color: var(--border);
+}
+
+.btn-outline:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
+
+.btn-danger {
+  color: #fff;
+  background: rgba(229, 72, 77, 0.14);
+  border-color: rgba(229, 72, 77, 0.5);
+}
+
+.btn-danger:hover:not(:disabled) { background: rgba(229, 72, 77, 0.24); }
+
+.btn-sm { padding: 7px 12px; font-size: 13px; }
+
+.btn-block { width: 100%; }
+
+/* ---------- Seções ---------- */
+
+.section { padding: 64px 0; }
+
+.section-alt { background: var(--bg-soft); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.4vw, 34px);
+  margin-bottom: 8px;
+}
+
+.section-title .gold {
+  background: linear-gradient(100deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.section-sub { color: var(--muted); margin-bottom: 34px; max-width: 64ch; }
+
+/* ---------- Passos (wizard) ---------- */
+
+.steps-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.step-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.step-pill .num {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0a0a0c;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+}
+
+.step-pill span { font-size: 13.5px; color: var(--muted); }
+
+/* ---------- Wizard de agendamento ---------- */
+
+.booking-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 26px;
+}
+
+.booking-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 26px;
+}
+
+.wizard-step { margin-bottom: 26px; }
+
+.wizard-step:last-child { margin-bottom: 0; }
+
+.wizard-step h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wizard-step h3 .num {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+/* Calendário */
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.calendar-head h4 {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.cal-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.cal-nav button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.cal-nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-dow {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted-2);
+  padding: 6px 0;
+  text-transform: uppercase;
+}
+
+.cal-day {
+  position: relative;
+  min-height: 64px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--card-2);
+  color: var(--text);
+  cursor: pointer;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  font-family: var(--font-body);
+}
+
+.cal-day:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+
+.cal-day:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.cal-day .d-num { font-size: 14px; font-weight: 600; }
+
+.cal-day .d-label { font-size: 10px; line-height: 1.2; }
+
+.cal-day.st-livre { border-left: 3px solid var(--green); }
+.cal-day.st-livre .d-label { color: var(--green); }
+
+.cal-day.st-ultimas { border-left: 3px solid var(--amber); }
+.cal-day.st-ultimas .d-label { color: var(--amber); }
+
+.cal-day.st-lotado { border-left: 3px solid var(--red); }
+.cal-day.st-lotado .d-label { color: var(--red); }
+
+.cal-day.st-fechado { border-left: 3px solid var(--gray); }
+.cal-day.st-fechado .d-label { color: var(--gray); }
+
+.cal-day.st-feriado { border-left: 3px solid var(--red); background: rgba(229, 72, 77, 0.06); }
+.cal-day.st-feriado .d-label { color: var(--red); }
+
+.cal-day.selected {
+  background: linear-gradient(135deg, rgba(241, 217, 139, 0.18), rgba(212, 175, 55, 0.18));
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+
+.cal-day.past { opacity: 0.35; }
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.dot.livre { background: var(--green); }
+.dot.ultimas { background: var(--amber); }
+.dot.lotado { background: var(--red); }
+.dot.fechado { background: var(--gray); }
+.dot.feriado { background: var(--red); }
+
+/* Horários */
+
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.slot-btn {
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: var(--font-body);
+}
+
+.slot-btn:hover:not(:disabled) { border-color: var(--gold); }
+
+.slot-btn:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; }
+
+.slot-btn.selected {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #0a0a0c;
+  border-color: var(--gold);
+}
+
+.slots-empty {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  text-align: center;
+}
+
+/* Formulário */
+
+.form-field { margin-bottom: 14px; }
+
+.form-field label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.form-field input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 15px;
+  font-family: var(--font-body);
+  transition: border-color 0.15s;
+}
+
+.form-field input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.form-hint { font-size: 12px; color: var(--muted-2); margin-top: 5px; }
+
+/* Resumo */
+
+.summary-card {
+  background: linear-gradient(160deg, var(--card-2), var(--card));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  position: sticky;
+  top: 90px;
+}
+
+.summary-card h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border-soft);
+  font-size: 14px;
+}
+
+.summary-row span { color: var(--muted); }
+.summary-row b { font-size: 15px; }
+
+.summary-row.total b {
+  font-size: 20px;
+  background: linear-gradient(100deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.summary-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.summary-note b { color: var(--gold-light); }
+
+.summary-selection {
+  min-height: 44px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.summary-selection .placeholder { color: var(--muted-2); }
+
+/* ---------- Badges ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+.b-livre, .b-paid { color: var(--green); background: rgba(76, 195, 138, 0.1); border-color: rgba(76, 195, 138, 0.35); }
+.b-ultimas { color: var(--amber); background: rgba(230, 185, 61, 0.1); border-color: rgba(230, 185, 61, 0.35); }
+.b-lotado, .b-cancelled { color: var(--red); background: rgba(229, 72, 77, 0.1); border-color: rgba(229, 72, 77, 0.35); }
+.b-pending, .b-expired { color: var(--amber); background: rgba(230, 185, 61, 0.1); border-color: rgba(230, 185, 61, 0.35); }
+.b-fechado { color: var(--gray); background: rgba(124, 124, 134, 0.12); border-color: rgba(124, 124, 134, 0.4); }
+.b-feriado { color: var(--red); background: rgba(229, 72, 77, 0.1); border-color: rgba(229, 72, 77, 0.35); }
+.b-neutral { color: var(--muted); background: var(--card-2); border-color: var(--border); }
+
+/* ---------- Cards de conteúdo ---------- */
+
+.cards-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.info-card h3 {
+  font-size: 17px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.info-card p, .info-card li { color: var(--muted); font-size: 14.5px; }
+
+.info-card .icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  font-size: 16px;
+}
+
+.check-list { list-style: none; }
+.check-list li {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  align-items: flex-start;
+}
+
+.check-list li::before { content: "✔"; color: var(--gold); font-weight: 700; }
+
+.rule-card { border-left: 3px solid var(--red); }
+.rule-card h3 { color: #f0a9ab; }
+
+.rule-card .icon { background: rgba(229, 72, 77, 0.1); border-color: rgba(229, 72, 77, 0.3); }
+
+/* ---------- Tabelas ---------- */
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 640px;
+}
+
+.data-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted-2);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card-2);
+}
+
+.data-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+.cell-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- Abas / painel ---------- */
+
+.tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.tab-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #0a0a0c;
+  border-color: var(--gold);
+}
+
+.panel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.panel-toolbar .date-label {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.date-nav { display: flex; gap: 6px; align-items: center; }
+
+.date-nav button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.date-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(230, 185, 61, 0.08);
+  border: 1px solid rgba(230, 185, 61, 0.35);
+  color: var(--amber);
+  font-size: 13.5px;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+/* ---------- Modal ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  width: min(480px, 100%);
+  box-shadow: var(--shadow);
+}
+
+.modal h3 { margin-bottom: 16px; font-size: 19px; }
+
+.modal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ---------- Toast ---------- */
+
+#toast-root {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  color: var(--text);
+  padding: 13px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  box-shadow: var(--shadow);
+  max-width: 340px;
+  animation: slide-in 0.25s ease;
+}
+
+.toast.error { border-left-color: var(--red); }
+.toast.success { border-left-color: var(--green); }
+
+@keyframes slide-in {
+  from { transform: translateX(20px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ---------- Login ---------- */
+
+.login-wrap {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.login-card {
+  width: min(420px, 100%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 34px;
+  box-shadow: var(--shadow);
+}
+
+.login-card h1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.login-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+/* ---------- Checkout demo ---------- */
+
+.checkout-wrap {
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.checkout-card {
+  width: min(560px, 100%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.checkout-head {
+  background: linear-gradient(135deg, #1c1c22, #141419);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.checkout-head .brand-mini { font-weight: 700; letter-spacing: 1px; font-size: 14px; }
+.checkout-head .mode-tag { font-size: 11px; color: var(--amber); border: 1px solid rgba(230,185,61,.4); padding: 3px 9px; border-radius: 999px; }
+
+.checkout-body { padding: 26px; }
+
+.checkout-amount {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.checkout-amount .label { font-size: 13px; color: var(--muted); }
+.checkout-amount .value {
+  font-family: var(--font-display);
+  font-size: 38px;
+  background: linear-gradient(100deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pay-methods { display: grid; gap: 10px; margin: 18px 0; }
+
+.pay-method {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  font-family: var(--font-body);
+}
+
+.pay-method:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.06); }
+.pay-method .pm-icon { font-size: 20px; }
+
+.countdown {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.countdown b { color: var(--amber); }
+
+.processing {
+  text-align: center;
+  padding: 26px 0 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 12px;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Resultado ---------- */
+
+.result-card { text-align: center; padding: 40px 26px; }
+
+.result-icon {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+}
+
+.result-icon.ok { background: rgba(76, 195, 138, 0.12); border: 1px solid rgba(76, 195, 138, 0.4); color: var(--green); }
+.result-icon.warn { background: rgba(230, 185, 61, 0.1); border: 1px solid rgba(230, 185, 61, 0.4); color: var(--amber); }
+.result-icon.err { background: rgba(229, 72, 77, 0.1); border: 1px solid rgba(229, 72, 77, 0.4); color: var(--red); }
+
+.result-card h1 { font-family: var(--font-display); font-size: 28px; margin-bottom: 10px; }
+.result-card p { color: var(--muted); margin-bottom: 8px; }
+
+.result-details {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+/* ---------- Lista de agendamentos ---------- */
+
+.booking-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.booking-item .bi-main { min-width: 220px; }
+.booking-item .bi-name { font-weight: 700; font-size: 16px; margin-bottom: 2px; }
+.booking-item .bi-meta { color: var(--muted); font-size: 13.5px; }
+.booking-item .bi-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 44px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- Notificações ---------- */
+
+.notif-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.notif-item .n-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; flex-wrap: wrap; }
+.notif-item .n-purpose { color: var(--gold); font-weight: 600; }
+.notif-item .n-time { color: var(--muted-2); }
+.notif-item .n-body { color: var(--muted); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; word-break: break-word; }
+
+/* ---------- Rodapé ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--border-soft);
+  padding: 34px 0;
+  color: var(--muted-2);
+  font-size: 13px;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.holidays-box {
+  margin-top: 14px;
+  background: rgba(229, 72, 77, 0.05);
+  border: 1px solid rgba(229, 72, 77, 0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.holidays-box b { color: var(--red); }
+.holidays-box ul { list-style: none; margin-top: 6px; }
+.holidays-box li { padding: 2px 0; color: var(--muted); }
+.holidays-box li b { color: var(--text); font-weight: 600; }
+.holidays-box .h-type { color: var(--muted-2); font-size: 11.5px; }
+
+/* ---------- Tipo de avaliação (seletor) ---------- */
+
+.eval-type {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.eval-type-btn {
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--font-body);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.eval-type-btn:hover { border-color: var(--gold); }
+
+.eval-type-btn.active {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, rgba(212, 175, 55, 0.12), var(--card));
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+
+.eval-type-btn .et-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.eval-type-btn .et-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Avaliação online ---------- */
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 15px;
+  font-family: var(--font-body);
+  transition: border-color 0.15s;
+}
+
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.photo-rule {
+  background: rgba(229, 72, 77, 0.06);
+  border: 1px solid rgba(229, 72, 77, 0.3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.photo-rule b { color: #f0a9ab; }
+
+.photo-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.photo-input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 10px;
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.photo-input:hover { border-color: var(--gold); color: var(--text); }
+
+.photo-input.has-file {
+  border-style: solid;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.photo-input input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------- Avaliações online (painel) ---------- */
+
+.online-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.online-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--card-2);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.online-photo img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+
+.online-photo span { padding: 6px 4px; }
+
+.online-photo.missing {
+  border-style: dashed;
+  justify-content: center;
+  min-height: 150px;
+  color: var(--muted-2);
+}
+
+.online-photo.missing small { padding: 0 6px 8px; }
+
+/* ---------- Contato pelo WhatsApp ---------- */
+
+.final-cta-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-whatsapp {
+  background: #128c4a;
+  border: 1px solid #25d366;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(18, 140, 74, 0.28);
+}
+
+.btn-whatsapp:hover {
+  background: #0f7a40;
+  color: #fff;
+  filter: brightness(1.05);
+}
+
+.contact-note {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.whatsapp-float {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 10px 17px 10px 13px;
+  border: 1px solid rgba(37, 211, 102, 0.75);
+  border-radius: 999px;
+  background: #128c4a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 0 4px rgba(37, 211, 102, 0.12);
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.whatsapp-float:hover,
+.whatsapp-float:focus-visible {
+  background: #0f7a40;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 0 5px rgba(37, 211, 102, 0.18);
+}
+
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+.whatsapp-float svg {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
+body.has-whatsapp-float {
+  padding-bottom: 86px;
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 900px) {
+  .booking-grid { grid-template-columns: 1fr; }
+  .summary-card { position: static; }
+  .cards-4 { grid-template-columns: repeat(2, 1fr); }
+  .cards-3 { grid-template-columns: repeat(2, 1fr); }
+  .steps-strip { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .cards-4, .cards-3, .cards-2 { grid-template-columns: 1fr; }
+  .slots-grid { grid-template-columns: repeat(3, 1fr); }
+  .header-inner { flex-direction: column; align-items: flex-start; }
+  .section { padding: 46px 0; }
+  .hero { padding: 56px 0 44px; }
+  .cal-day { min-height: 54px; }
+  .eval-type { grid-template-columns: 1fr; }
+  .form-row-3, .photo-inputs { grid-template-columns: 1fr; }
+  .whatsapp-float {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 50px;
+    padding: 9px 15px 9px 11px;
+    font-size: 14px;
+  }
+  .whatsapp-float svg { width: 27px; height: 27px; }
+  body.has-whatsapp-float { padding-bottom: 78px; }
+}
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .main-nav button { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 8px 10px; border-radius: 8px; }
+    .main-nav button:hover, .main-nav button.active { color: var(--text); background: var(--card-2); }
+    .page-head { padding: 48px 0 8px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0; }
+    .toolbar input, .toolbar select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .admin-grid { display: grid; gap: 14px; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+    textarea, select { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font: inherit; }
+    .photo-input input { display: block; margin-top: 8px; max-width: 100%; }
+    @media (max-width: 760px) { .main-nav { overflow-x: auto; white-space: nowrap; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/">
+        <div class="brand-logo">MM</div>
+        <div class="brand-text"><strong>MM Team</strong><span>Treinador Marcos Menezes</span></div>
+      </a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button type="button" data-nav="home">Início</button>
+        <button type="button" data-nav="booking">Agendar</button>
+        <button type="button" data-nav="online-area">Consultoria online</button>
+        <button type="button" data-nav="my">Meus agendamentos</button>
+        <button type="button" data-nav="admin">Área do treinador</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== INÍCIO + AGENDAMENTO ===================== -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div class="container">
+          <span class="eyebrow">Avaliação física · Santo Antônio/RN</span>
+          <h1>O ponto de partida da sua <span class="gold">evolução</span></h1>
+          <p class="lead">Avaliação física completa com o Treinador Marcos Menezes: análise do objetivo, medidas, histórico e plano personalizado. Agende online, sem cadastro e sem senha.</p>
+          <div class="hero-actions">
+            <button class="btn btn-gold" data-go-booking="presencial">📅 Agendar avaliação presencial</button>
+            <button class="btn btn-outline" data-go-booking="online">💻 Consultoria online · R$ 90</button>
+          </div>
+          <div class="hero-chips">
+            <span class="chip">Presencial: <b>R$ 40</b> de sinal + <b>R$ 50</b> no dia</span>
+            <span class="chip">Online: <b>R$ 90</b> integral no site</span>
+            <span class="chip">Pagamento aprovado <b>automaticamente</b>, sem comprovante</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="agendar">
+        <div class="container">
+          <h2 class="section-title">Agende sua <span class="gold">avaliação</span></h2>
+          <p class="section-sub">Presencial com sinal de R$ 40 ou consultoria online de R$ 90 integral · Segunda a sábado · Feriados sem atendimento.</p>
+          <div id="demo-banner"></div>
+          <div class="eval-type">
+            <button type="button" class="eval-type-btn active" data-eval-type="presencial">
+              <span class="et-title">🏋️ Avaliação presencial</span>
+              <span class="et-desc">R$ 90 · R$ 40 de sinal + R$ 50 no dia · escolha dia e horário</span>
+            </button>
+            <button type="button" class="eval-type-btn" data-eval-type="online">
+              <span class="et-title">💻 Consultoria online</span>
+              <span class="et-desc">R$ 90 integral · sem sinal e sem horário presencial · envie suas fotos</span>
+            </button>
+          </div>
+
+          <div id="panel-presencial" class="booking-card">
+            <div class="booking-grid">
+              <div>
+                <div class="wizard-step">
+                  <h3><span class="num">1</span> Escolha o dia</h3>
+                  <div class="calendar-head">
+                    <h4 id="cal-title">—</h4>
+                    <div class="cal-nav">
+                      <button id="cal-prev" type="button" title="Mês anterior">←</button>
+                      <button id="cal-next" type="button" title="Próximo mês">→</button>
+                    </div>
+                  </div>
+                  <div class="cal-grid" id="cal-grid"></div>
+                  <div class="cal-legend">
+                    <span><i class="dot livre"></i>Livre</span>
+                    <span><i class="dot ultimas"></i>Últimas vagas</span>
+                    <span><i class="dot lotado"></i>Lotado</span>
+                    <span><i class="dot fechado"></i>Fechado</span>
+                    <span><i class="dot feriado"></i>Feriado</span>
+                  </div>
+                  <div id="holidays-box"></div>
+                </div>
+                <div class="wizard-step">
+                  <h3><span class="num">2</span> Escolha o horário</h3>
+                  <div id="slots-area"><div class="slots-empty">👆 Toque em um dia com vagas no calendário.</div></div>
+                </div>
+                <div class="wizard-step">
+                  <h3><span class="num">3</span> Seus dados</h3>
+                  <div class="form-field"><label for="f-name">Nome completo *</label><input id="f-name" autocomplete="name" placeholder="Ex.: Maria Silva" /></div>
+                  <div class="form-field"><label for="f-whatsapp">Seu WhatsApp (com DDD) *</label><input id="f-whatsapp" inputmode="numeric" placeholder="(84) 99999-0000" /><div class="form-hint">É neste número que você recebe confirmação e lembrete.</div></div>
+                </div>
+              </div>
+              <div class="summary-card">
+                <h3>Resumo</h3>
+                <div class="summary-selection" id="summary-selection"><span class="placeholder">Escolha a data e o horário.</span></div>
+                <div class="summary-row"><span>Avaliação completa</span><b>R$ 90,00</b></div>
+                <div class="summary-row"><span>Sinal agora</span><b>R$ 40,00</b></div>
+                <div class="summary-row"><span>No dia</span><b>R$ 50,00</b></div>
+                <div class="summary-row total"><span>Total</span><b>R$ 90,00</b></div>
+                <div class="summary-note">💡 <b>R$ 40 agora</b> por Pix ou cartão na InfinitePay + <b>R$ 50 no dia</b>. Reserva pré-reservada por <b id="pending-minutes">15 minutos</b>.</div>
+                <div style="height:16px"></div>
+                <button id="btn-submit" class="btn btn-gold btn-block" disabled>🔒 Reservar e pagar o sinal</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-online" class="booking-card hidden">
+            <div class="booking-grid">
+              <div>
+                <div class="wizard-step">
+                  <h3><span class="num">1</span> Seus dados</h3>
+                  <div class="form-field"><label for="o-name">Nome completo *</label><input id="o-name" autocomplete="name" /></div>
+                  <div class="form-field"><label for="o-whatsapp">Seu WhatsApp (com DDD) *</label><input id="o-whatsapp" inputmode="numeric" /></div>
+                </div>
+                <div class="wizard-step">
+                  <h3><span class="num">2</span> Medidas e objetivo</h3>
+                  <div class="form-row-3">
+                    <div class="form-field"><label for="o-weight">Peso (kg) *</label><input id="o-weight" type="number" step="0.1" min="20" max="300" /></div>
+                    <div class="form-field"><label for="o-height">Altura (cm) *</label><input id="o-height" type="number" min="100" max="250" /></div>
+                    <div class="form-field"><label for="o-age">Idade *</label><input id="o-age" type="number" min="10" max="110" /></div>
+                  </div>
+                  <div class="form-field"><label for="o-goal">Objetivo *</label>
+                    <select id="o-goal"><option value="">Selecione…</option><option value="emagrecimento">Emagrecimento</option><option value="hipertrofia">Hipertrofia</option><option value="condicionamento">Condicionamento</option><option value="outro">Outro</option></select>
+                  </div>
+                  <div class="form-field"><label for="o-history">Histórico resumido *</label><textarea id="o-history" rows="4" placeholder="Treinos, lesões e rotina"></textarea></div>
+                </div>
+                <div class="wizard-step">
+                  <h3><span class="num">3</span> Fotos de avaliação</h3>
+                  <div class="photo-rule">📸 Envie <b>3 fotos de corpo inteiro</b> — frente, lado e costas — de <b>biquíni ou lingerie, ou roupa de treino justa</b>. <b>🚫 NÃO ACEITO NUDES:</b> fotos nuas ou íntimas não são aceitas em nenhum canal e serão descartadas. As fotos ficam visíveis <b>somente no painel do treinador</b>.</div>
+                  <div class="photo-inputs">
+                    <label class="photo-input"><span>Frente</span><input type="file" id="o-frente" accept="image/jpeg,image/png,image/webp" /></label>
+                    <label class="photo-input"><span>Lado</span><input type="file" id="o-lado" accept="image/jpeg,image/png,image/webp" /></label>
+                    <label class="photo-input"><span>Costas</span><input type="file" id="o-costas" accept="image/jpeg,image/png,image/webp" /></label>
+                  </div>
+                  <div class="form-hint" id="online-photos-count">0 de 3 fotos selecionadas</div>
+                </div>
+              </div>
+              <div class="summary-card">
+                <h3>Resumo · Consultoria online</h3>
+                <div class="summary-row"><span>Consultoria completa</span><b>R$ 90,00</b></div>
+                <div class="summary-row"><span>Sinal</span><b>R$ 0,00</b></div>
+                <div class="summary-row total"><span>Total no site</span><b>R$ 90,00</b></div>
+                <div class="summary-note">💻 <b>R$ 90 integral</b> por Pix ou cartão. Sem sinal e sem horário presencial.</div>
+                <div style="height:16px"></div>
+                <button id="btn-online-submit" class="btn btn-gold btn-block">📤 Enviar e pagar R$ 90,00</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section section-alt"><div class="container">
+        <h2 class="section-title">Como <span class="gold">funciona</span></h2>
+        <div class="cards-4">
+          <div class="info-card"><h3>📅 1. Escolha</h3><p>Calendário com dias, horários e feriados atualizados.</p></div>
+          <div class="info-card"><h3>💰 2. Pague</h3><p>Sinal presencial de R$ 40 ou consultoria online de R$ 90.</p></div>
+          <div class="info-card"><h3>✅ 3. Confirmação</h3><p>Aprovação automática no site, sem enviar comprovante.</p></div>
+          <div class="info-card"><h3>⏰ 4. Acompanhamento</h3><p>Consulte pelo WhatsApp e receba o resultado online quando ficar pronto.</p></div>
+        </div>
+      </div></div>
+
+      <div class="section"><div class="container">
+        <h2 class="section-title">Regras do <span class="gold">atendimento</span></h2>
+        <div class="cards-3">
+          <div class="info-card rule-card"><h3>🚫 Não faço troca de treino</h3><p>Cada treino é personalizado conforme a avaliação do aluno.</p></div>
+          <div class="info-card rule-card"><h3>🚫 Não recebo fotos nuas</h3><p>Nem fotos íntimas ou de nudez, em nenhum canal.</p></div>
+          <div class="info-card rule-card"><h3>🚫 Não faço collab</h3><p>Não faço parcerias nem publicidade em redes sociais.</p></div>
+        </div>
+        <p style="text-align:center;margin-top:28px"><a class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/5561991836535?text=Ol%C3%A1%2C%20Marcos!%20Vim%20pelo%20site%20de%20avalia%C3%A7%C3%A3o%20MM%20Team.">Chamar no WhatsApp</a></p>
+      </div></div>
+    </section>
+
+    <!-- ===================== MEUS AGENDAMENTOS + ONLINE ===================== -->
+    <section class="view" id="view-my">
+      <div class="container">
+        <div class="page-head">
+          <h1 class="section-title">Meus <span class="gold">agendamentos</span></h1>
+          <p class="section-sub">Consulte avaliações presenciais e consultorias online pelo WhatsApp usado na reserva, sem senha.</p>
+        </div>
+        <div class="booking-card">
+          <div class="form-field"><label for="my-whatsapp">Seu WhatsApp (com DDD)</label><input id="my-whatsapp" inputmode="numeric" placeholder="(84) 99999-0000" /></div>
+          <button id="btn-my-search" class="btn btn-gold">Buscar</button>
+          <div id="my-results" style="margin-top:20px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-online-area">
+      <div class="container">
+        <div class="page-head">
+          <h1 class="section-title">Consultoria <span class="gold">online</span></h1>
+          <p class="section-sub">Acompanhe pagamento, fotos e resultado. Para uma nova consultoria, volte ao agendamento e escolha “Consultoria online”.</p>
+          <button class="btn btn-gold" data-go-booking="online">Nova consultoria online · R$ 90</button>
+        </div>
+        <div class="booking-card">
+          <div class="form-field"><label for="online-whatsapp">Seu WhatsApp (com DDD)</label><input id="online-whatsapp" inputmode="numeric" /></div>
+          <button id="btn-online-search" class="btn btn-gold">Buscar minha consultoria</button>
+          <div id="online-results" style="margin-top:20px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RETORNO / CHECKOUT DEMO ===================== -->
+    <section class="view" id="view-return">
+      <div class="container"><div class="page-head" id="return-body"></div></div>
+    </section>
+
+    <section class="view" id="view-checkout-demo">
+      <div class="container"><div class="page-head" id="checkout-body"></div></div>
+    </section>
+
+    <!-- ===================== PAINEL DO TREINADOR ===================== -->
+    <section class="view" id="view-admin">
+      <div class="container">
+        <div class="page-head">
+          <h1 class="section-title">Painel do <span class="gold">treinador</span></h1>
+          <p class="section-sub">Agenda, histórico, bloqueios, avaliações online e notificações.</p>
+          <div id="admin-demo-banner"></div>
+        </div>
+
+        <div id="admin-auth" class="booking-card">
+          <div id="admin-setup" class="hidden">
+            <h3>Primeiro acesso</h3>
+            <p class="muted">Crie a senha do painel. Ela fica salva com hash no Supabase; não existe senha padrão.</p>
+            <div class="form-field"><label for="admin-new-password">Nova senha</label><input id="admin-new-password" type="password" autocomplete="new-password" /></div>
+            <div class="form-field"><label for="admin-confirm-password">Confirmar senha</label><input id="admin-confirm-password" type="password" autocomplete="new-password" /></div>
+            <button id="btn-admin-setup" class="btn btn-gold">Criar senha e entrar</button>
+          </div>
+          <div id="admin-login">
+            <h3>Entrar</h3>
+            <div class="form-field"><label for="admin-password">Senha</label><input id="admin-password" type="password" autocomplete="current-password" /></div>
+            <button id="btn-admin-login" class="btn btn-gold">Entrar no painel</button>
+          </div>
+        </div>
+
+        <div id="admin-dashboard" class="hidden">
+          <div class="toolbar">
+            <button class="btn btn-outline btn-sm" data-admin-tab="agenda">Agenda</button>
+            <button class="btn btn-outline btn-sm" data-admin-tab="history">Histórico</button>
+            <button class="btn btn-outline btn-sm" data-admin-tab="online">Avaliações online</button>
+            <button class="btn btn-outline btn-sm" data-admin-tab="notifications">Notificações</button>
+            <button class="btn btn-outline btn-sm" id="btn-admin-password">Alterar senha</button>
+            <button class="btn btn-danger btn-sm" id="btn-admin-logout">Sair</button>
+          </div>
+
+          <div id="admin-tab-agenda">
+            <div class="toolbar">
+              <select id="admin-view-mode" aria-label="Visão da agenda">
+                <option value="day">Dia</option><option value="week">Semana</option><option value="month">Mês</option>
+              </select>
+              <input id="admin-date" type="date" />
+              <button class="btn btn-outline btn-sm" id="admin-prev">←</button>
+              <button class="btn btn-outline btn-sm" id="admin-next">→</button>
+              <button class="btn btn-gold btn-sm" id="admin-refresh">Atualizar</button>
+              <strong id="admin-date-label"></strong>
+            </div>
+            <div id="admin-agenda" class="admin-grid"></div>
+          </div>
+
+          <div id="admin-tab-history" class="hidden">
+            <div class="toolbar">
+              <label>Mês <select id="admin-history-month"><option value="">Todos</option></select></label>
+              <button class="btn btn-gold btn-sm" id="admin-history-refresh">Atualizar histórico</button>
+            </div>
+            <div id="admin-history" class="admin-grid"></div>
+          </div>
+
+          <div id="admin-tab-online" class="hidden">
+            <div class="toolbar"><button class="btn btn-gold btn-sm" id="admin-online-refresh">Atualizar avaliações online</button></div>
+            <div id="admin-online" class="admin-grid"></div>
+          </div>
+
+          <div id="admin-tab-notifications" class="hidden">
+            <div class="toolbar"><button class="btn btn-gold btn-sm" id="admin-notifications-refresh">Atualizar notificações</button></div>
+            <div id="admin-notifications" class="admin-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong style="color:var(--gold)">MM TEAM</strong> · Treinador Marcos Menezes<br />Santo Antônio/RN · Avaliação física e treinamento personalizado</div>
+      <div id="footer-mode"></div>
+    </div>
+  </footer>
+  <div id="toast-root"></div>
+  <a class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chamar no WhatsApp"
+     href="https://wa.me/5561991836535?text=Ol%C3%A1%2C%20Marcos!%20Vim%20pelo%20site%20de%20avalia%C3%A7%C3%A3o%20MM%20Team."><span>WhatsApp</span></a>
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const state = {
+      config: null, window: null, month: null, calendar: null,
+      selectedDate: null, selectedTime: null,
+      adminDate: null, adminMode: 'day', timers: [],
+    };
+
+    const apiBase = () => String(window.MM_CONFIG?.API_BASE_URL || '').trim().replace(/\/$/, '');
+    const apiConfigured = () => apiBase() && !apiBase().includes('SEU_PROJECT_REF');
+    const apiUrl = (path) => {
+      if (!apiConfigured()) return path;
+      return apiBase() + String(path).replace(/^\/api(?=\/|$|\?)/, '');
+    };
+    const adminToken = () => { try { return sessionStorage.getItem('mm_admin_token') || ''; } catch { return ''; } };
+    const setAdminToken = (token) => {
+      try {
+        if (token) sessionStorage.setItem('mm_admin_token', token);
+        else sessionStorage.removeItem('mm_admin_token');
+      } catch {}
+    };
+    const authHeaders = (extra = {}) => {
+      const headers = { ...extra };
+      if (adminToken()) headers.Authorization = `Bearer ${adminToken()}`;
+      return headers;
+    };
+
+    async function api(path, opts = {}) {
+      if (!apiConfigured()) {
+        throw new Error('Configure API_BASE_URL no início deste index.html com a URL pública da Edge Function.');
+      }
+      const isForm = opts.body instanceof FormData;
+      const res = await fetch(apiUrl(path), {
+        method: opts.method || 'GET',
+        credentials: 'include',
+        headers: authHeaders(isForm ? {} : { 'Content-Type': 'application/json' }),
+        body: opts.body == null ? undefined : (isForm ? opts.body : JSON.stringify(opts.body)),
+      });
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        const err = new Error(data?.error || `Erro ${res.status} na comunicação com o servidor.`);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data;
+    }
+
+    async function apiBlob(path) {
+      const res = await fetch(apiUrl(path), { credentials: 'include', headers: authHeaders() });
+      if (!res.ok) {
+        let data = null;
+        try { data = await res.json(); } catch {}
+        throw new Error(data?.error || `Erro ${res.status} ao baixar o arquivo.`);
+      }
+      return res.blob();
+    }
+
+    async function downloadApiFile(path, filename) {
+      const blob = await apiBlob(path);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+    const digits = (s) => String(s || '').replace(/\D/g, '');
+    const brl = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const fmtDate = (key) => key ? key.split('-').reverse().join('/') : '';
+    const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('pt-BR') : '—';
+    const methodLabel = (m) => m === 'pix' ? 'Pix' : m === 'cartao' ? 'Cartão de crédito' : '—';
+    const statusLabel = (s) => ({
+      livre: 'Livre', ultimas: 'Últimas vagas', lotado: 'Lotado', fechado: 'Fechado',
+      feriado: 'Feriado', bloqueado: 'Bloqueado', pending: 'Pendente', paid: 'Aprovado',
+      cancelled: 'Cancelado', expired: 'Expirado', pending_payment: 'Aguardando pagamento',
+      ready: 'Avaliação pronta',
+    }[s] || s);
+    const goalLabel = (g) => ({
+      emagrecimento: 'Emagrecimento', hipertrofia: 'Hipertrofia',
+      condicionamento: 'Condicionamento', outro: 'Outro',
+    }[g] || g || '—');
+    const photoLabel = (k) => ({ front: 'Frente', side: 'Lado', back: 'Costas' }[k] || k);
+
+    function toast(message, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      $('toast-root').appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function maskWhatsapp(input) {
+      const d = digits(input.value).slice(0, 11);
+      input.value = d.length <= 2 ? (d ? `(${d}` : '')
+        : d.length <= 6 ? `(${d.slice(0, 2)}) ${d.slice(2)}`
+        : d.length <= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+        : `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    }
+    ['f-whatsapp', 'o-whatsapp', 'my-whatsapp', 'online-whatsapp'].forEach((id) => {
+      $(id).addEventListener('input', () => maskWhatsapp($(id)));
+    });
+
+    function checkoutUrl(url) {
+      if (!url) return '#/agendar';
+      if (/^https?:\/\//i.test(url)) return url;
+      const clean = String(url).replace(/^\.\//, '').replace(/^\//, '');
+      if (clean.startsWith('retorno.html')) return `#/retorno${clean.slice('retorno.html'.length)}`;
+      if (clean.startsWith('checkout-demo.html')) return `#/checkout-demo${clean.slice('checkout-demo.html'.length)}`;
+      return url;
+    }
+
+    function clearTimers() {
+      state.timers.forEach(clearInterval);
+      state.timers = [];
+    }
+
+    function showView(name) {
+      clearTimers();
+      $$('.view').forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
+      $$('[data-nav]').forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function parseHash() {
+      const raw = window.location.hash.replace(/^#\/?/, '');
+      const [pathPart, queryPart = ''] = raw.split('?');
+      return { path: pathPart || '', params: new URLSearchParams(queryPart) };
+    }
+
+    async function route() {
+      const { path, params } = parseHash();
+      if (path === '' || path === 'inicio') { showView('home'); return; }
+      if (path === 'agendar') {
+        showView('home');
+        setTimeout(() => $('agendar').scrollIntoView({ behavior: 'smooth' }), 50);
+        return;
+      }
+      if (path === 'avaliacao-online') {
+        showView('home'); setEvalType('online');
+        setTimeout(() => $('agendar').scrollIntoView({ behavior: 'smooth' }), 50);
+        return;
+      }
+      if (path === 'meus-agendamentos') { showView('my'); return; }
+      if (path === 'online') { showView('online-area'); return; }
+      if (path === 'retorno') { showView('return'); await renderReturn(params); return; }
+      if (path === 'checkout-demo') { showView('checkout-demo'); await renderCheckoutDemo(params); return; }
+      if (path === 'admin') { showView('admin'); await initAdmin(); return; }
+      showView('home');
+    }
+
+    $$('[data-nav]').forEach((btn) => btn.addEventListener('click', () => {
+      const map = { home: '#/', booking: '#/agendar', 'online-area': '#/online', my: '#/meus-agendamentos', admin: '#/admin' };
+      window.location.hash = map[btn.dataset.nav];
+    }));
+    $$('[data-go-booking]').forEach((btn) => btn.addEventListener('click', () => {
+      setEvalType(btn.dataset.goBooking);
+      window.location.hash = '#/agendar';
+      setTimeout(() => $('agendar').scrollIntoView({ behavior: 'smooth' }), 50);
+    }));
+
+    function setEvalType(type) {
+      $$('[data-eval-type]').forEach((btn) => btn.classList.toggle('active', btn.dataset.evalType === type));
+      $('panel-presencial').classList.toggle('hidden', type !== 'presencial');
+      $('panel-online').classList.toggle('hidden', type !== 'online');
+    }
+    $$('[data-eval-type]').forEach((btn) => btn.addEventListener('click', () => setEvalType(btn.dataset.evalType)));
+
+    // ---------- Calendário / presencial ----------
+    function monthIndex(key) { return state.window.months.findIndex((m) => m.key === key); }
+
+    async function loadCalendar() {
+      if (!state.month) return;
+      try {
+        const data = await api(`/api/calendar?month=${encodeURIComponent(state.month)}`);
+        state.calendar = data;
+        $('cal-title').textContent = data.monthLabel;
+        $('cal-prev').disabled = monthIndex(state.month) <= 0;
+        $('cal-next').disabled = monthIndex(state.month) >= state.window.months.length - 1;
+        const lead = data.days[0]?.weekday || 0;
+        let html = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
+          .map((d) => `<div class="cal-dow">${d}</div>`).join('') + '<div></div>'.repeat(lead);
+        for (const day of data.days) {
+          const clickable = ['livre', 'ultimas'].includes(day.status) && !day.past;
+          const label = day.status === 'feriado'
+            ? (day.holidayType === 'ponto_facultativo' ? 'Ponto facultativo' : 'Feriado')
+            : day.status === 'fechado' ? 'Fechado'
+            : day.status === 'lotado' ? 'Lotado'
+            : day.status === 'ultimas' ? 'Última vaga'
+            : `${day.freeCount} ${day.freeCount === 1 ? 'vaga' : 'vagas'}`;
+          html += `<button type="button" class="cal-day st-${day.status} ${state.selectedDate === day.date ? 'selected' : ''} ${day.past ? 'past' : ''}"
+            data-date="${day.date}" ${clickable ? '' : 'disabled'} title="${esc(day.reason || day.holidayName || '')}">
+            <span class="d-num">${Number(day.date.split('-')[2])}</span><span class="d-label">${label}</span></button>`;
+        }
+        $('cal-grid').innerHTML = html;
+        $$('#cal-grid [data-date]').forEach((btn) => btn.addEventListener('click', () => selectDate(btn.dataset.date)));
+        $('holidays-box').innerHTML = data.holidays?.length
+          ? `<div style="margin-top:14px"><b>🔴 Feriados em ${esc(data.monthLabel)}</b><ul>${data.holidays.map((h) => `<li>${fmtDate(h.date)} — ${esc(h.name)}</li>`).join('')}</ul></div>`
+          : '';
+      } catch (err) {
+        $('cal-grid').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+
+    $('cal-prev').addEventListener('click', () => {
+      const idx = monthIndex(state.month);
+      if (idx > 0) { state.month = state.window.months[idx - 1].key; loadCalendar(); }
+    });
+    $('cal-next').addEventListener('click', () => {
+      const idx = monthIndex(state.month);
+      if (idx < state.window.months.length - 1) { state.month = state.window.months[idx + 1].key; loadCalendar(); }
+    });
+
+    async function selectDate(date) {
+      state.selectedDate = date;
+      state.selectedTime = null;
+      updateSummary();
+      await loadCalendar();
+      $('slots-area').innerHTML = '<div class="slots-empty">Carregando horários…</div>';
+      try {
+        const data = await api(`/api/slots?date=${encodeURIComponent(date)}`);
+        if (data.status === 'feriado' || data.status === 'fechado') {
+          $('slots-area').innerHTML = `<div class="slots-empty">${esc(data.holidayName || data.reason || 'Sem atendimento neste dia.')}</div>`;
+          return;
+        }
+        $('slots-area').innerHTML = `<div class="slots-grid">${data.slots.map((slot) =>
+          `<button type="button" class="slot-btn" data-time="${slot.time}" ${slot.status !== 'livre' ? 'disabled' : ''}>${slot.time}</button>`).join('')}</div>`;
+        $$('#slots-area [data-time]').forEach((btn) => btn.addEventListener('click', () => {
+          state.selectedTime = btn.dataset.time;
+          $$('#slots-area [data-time]').forEach((b) => b.classList.toggle('selected', b === btn));
+          updateSummary();
+        }));
+      } catch (err) {
+        $('slots-area').innerHTML = `<div class="slots-empty">${esc(err.message)}</div>`;
+      }
+    }
+
+    function updateSummary() {
+      const ready = state.selectedDate && state.selectedTime;
+      $('summary-selection').innerHTML = ready
+        ? `<b>${fmtDate(state.selectedDate)}</b><br>Horário: <b>${state.selectedTime}</b>`
+        : '<span class="placeholder">Escolha a data e o horário.</span>';
+      $('btn-submit').disabled = !ready;
+    }
+
+    $('btn-submit').addEventListener('click', async () => {
+      const name = $('f-name').value.trim();
+      const whatsapp = digits($('f-whatsapp').value);
+      if (!state.selectedDate || !state.selectedTime) return toast('Escolha dia e horário.', 'error');
+      if (name.length < 3) return toast('Informe seu nome completo.', 'error');
+      if (whatsapp.length < 10) return toast('Informe seu WhatsApp com DDD.', 'error');
+      const btn = $('btn-submit');
+      btn.disabled = true; btn.textContent = 'Reservando…';
+      try {
+        const data = await api('/api/booking/create', {
+          method: 'POST',
+          body: { date: state.selectedDate, time: state.selectedTime, name, whatsapp },
+        });
+        sessionStorage.setItem('mm_booking_whatsapp', whatsapp);
+        window.location.href = checkoutUrl(data.checkout_url);
+      } catch (err) {
+        toast(err.message, 'error');
+        btn.disabled = false; btn.textContent = '🔒 Reservar e pagar o sinal';
+      }
+    });
+
+    // ---------- Consultoria online: envio ----------
+    const photoInputs = [$('o-frente'), $('o-lado'), $('o-costas')];
+    photoInputs.forEach((input) => input.addEventListener('change', () => {
+      const count = photoInputs.filter((i) => i.files[0]).length;
+      $('online-photos-count').textContent = `${count} de 3 fotos selecionadas`;
+      input.closest('.photo-input').classList.toggle('has-file', Boolean(input.files[0]));
+    }));
+
+    $('btn-online-submit').addEventListener('click', async () => {
+      const whatsapp = digits($('o-whatsapp').value);
+      if ($('o-name').value.trim().length < 3) return toast('Informe seu nome completo.', 'error');
+      if (whatsapp.length < 10) return toast('Informe seu WhatsApp com DDD.', 'error');
+      if ($('o-history').value.trim().length < 10) return toast('Conte um resumo do seu histórico.', 'error');
+      if (photoInputs.some((i) => !i.files[0])) return toast('Envie as 3 fotos de corpo inteiro.', 'error');
+      const fd = new FormData();
+      fd.append('name', $('o-name').value.trim());
+      fd.append('whatsapp', whatsapp);
+      fd.append('weight_kg', $('o-weight').value);
+      fd.append('height_cm', $('o-height').value);
+      fd.append('age', $('o-age').value);
+      fd.append('goal', $('o-goal').value);
+      fd.append('history', $('o-history').value.trim());
+      fd.append('foto_frente', photoInputs[0].files[0]);
+      fd.append('foto_lado', photoInputs[1].files[0]);
+      fd.append('foto_costas', photoInputs[2].files[0]);
+      const btn = $('btn-online-submit');
+      btn.disabled = true; btn.textContent = 'Enviando…';
+      try {
+        const data = await api('/api/online/order', { method: 'POST', body: fd });
+        sessionStorage.setItem('mm_online_nsu', data.order_nsu);
+        sessionStorage.setItem('mm_online_whatsapp', whatsapp);
+        window.location.href = checkoutUrl(data.checkout_url);
+      } catch (err) {
+        toast(err.message, 'error');
+        btn.disabled = false; btn.textContent = '📤 Enviar e pagar R$ 90,00';
+      }
+    });
+
+    // ---------- Área do cliente ----------
+    function bookingCard(b, whatsapp) {
+      const actions = b.status === 'pending'
+        ? `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar sinal</button>
+           <button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>`
+        : b.status === 'paid'
+          ? `<button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>` : '';
+      return `<div class="booking-item"><div class="bi-main">
+        <div class="bi-name">${esc(b.name)} · Avaliação presencial</div>
+        <div class="bi-meta">📅 ${fmtDate(b.date)} às <b>${esc(b.time)}</b></div>
+        <div class="bi-meta">💳 Sinal ${brl(b.amount_paid)} · ${methodLabel(b.payment_method)} · Restante no dia R$ 50,00</div>
+        ${b.paid_at ? `<div class="bi-meta">✓ Aprovado em ${fmtDateTime(b.paid_at)}</div>` : ''}
+        </div><div class="bi-side"><span class="badge">${statusLabel(b.status)}</span><div class="cell-actions">${actions}</div></div></div>`;
+    }
+
+    function onlineCard(o, whatsapp) {
+      const missing = (o.missing_kinds || []).map(photoLabel).join(', ');
+      const photos = !o.photos_complete && ['pending_payment', 'paid'].includes(o.status)
+        ? `<div style="margin-top:12px"><b>📸 Faltam fotos: ${esc(missing)}</b>
+            <p class="form-hint">Somente biquíni, lingerie ou roupa de treino justa. 🚫 NÃO ACEITO NUDES.</p>
+            <div class="photo-inputs">${['front', 'side', 'back'].map((kind) =>
+              `<label class="photo-input"><span>${photoLabel(kind)}</span><input type="file" data-rephoto="${kind}" accept="image/jpeg,image/png,image/webp"></label>`).join('')}</div>
+            <button class="btn btn-gold btn-sm" data-upload-photos="${esc(o.order_nsu)}">Enviar fotos</button></div>`
+        : '<div class="bi-meta">✔ Fotos completas (frente, lado e costas)</div>';
+      const result = o.status === 'ready'
+        ? `<div style="margin-top:12px"><b>🏆 Resultado</b>
+            ${o.result_text ? `<div style="white-space:pre-wrap;margin-top:8px">${esc(o.result_text)}</div>` : ''}
+            ${o.has_result_file ? `<button class="btn btn-gold btn-sm" data-download-result="${esc(o.order_nsu)}">📥 Baixar resultado</button>` : ''}</div>`
+        : '';
+      return `<div class="booking-item" style="flex-direction:column;align-items:stretch">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><div class="bi-name">${esc(o.name)} · Consultoria online</div>
+          <div class="bi-meta">Pedido ${esc(o.order_nsu)} · ${fmtDateTime(o.created_at)}</div>
+          <div class="bi-meta">💳 ${brl(o.amount)} · ${methodLabel(o.payment_method)}</div>
+          ${o.paid_at ? `<div class="bi-meta">✓ Aprovado em ${fmtDateTime(o.paid_at)}</div>` : ''}</div>
+          <div><span class="badge">${statusLabel(o.status)}</span>
+          ${o.status === 'pending_payment' ? `<div style="margin-top:8px"><button class="btn btn-gold btn-sm" data-pay-online="${esc(o.order_nsu)}">Pagar R$ 90,00</button></div>` : ''}</div>
+        </div>${photos}${result}</div>`;
+    }
+
+    function bindCustomerActions(root, whatsapp, refresh) {
+      $$('[data-pay-booking]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          const data = await api(`/api/booking/${encodeURIComponent(btn.dataset.payBooking)}/retry`, {
+            method: 'POST', body: { whatsapp },
+          });
+          window.location.href = checkoutUrl(data.checkout_url);
+        } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+      }));
+      $$('[data-cancel-booking]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        if (!confirm('Cancelar este agendamento? A vaga será liberada.')) return;
+        try {
+          await api(`/api/booking/${encodeURIComponent(btn.dataset.cancelBooking)}/cancel`, {
+            method: 'POST', body: { whatsapp },
+          });
+          toast('Agendamento cancelado.', 'success'); refresh();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+      $$('[data-pay-online]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          const data = await api(`/api/online/order/${encodeURIComponent(btn.dataset.payOnline)}/retry`, {
+            method: 'POST', body: { whatsapp },
+          });
+          window.location.href = checkoutUrl(data.checkout_url);
+        } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+      }));
+      $$('[data-upload-photos]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        const card = btn.closest('.booking-item');
+        const fd = new FormData();
+        fd.append('whatsapp', whatsapp);
+        let any = false;
+        $$('[data-rephoto]', card).forEach((input) => {
+          if (input.files[0]) { fd.append(`foto_${input.dataset.rephoto}`, input.files[0]); any = true; }
+        });
+        if (!any) return toast('Selecione pelo menos uma foto.', 'error');
+        btn.disabled = true;
+        try {
+          await api(`/api/online/order/${encodeURIComponent(btn.dataset.uploadPhotos)}/photos`, {
+            method: 'POST', body: fd,
+          });
+          toast('Fotos enviadas.', 'success'); refresh();
+        } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+      }));
+      $$('[data-download-result]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await downloadApiFile(
+            `/api/online/result-file/${encodeURIComponent(btn.dataset.downloadResult)}?whatsapp=${encodeURIComponent(whatsapp)}`,
+            'resultado-avaliacao-mm-team',
+          );
+        } catch (err) { toast(err.message, 'error'); }
+        btn.disabled = false;
+      }));
+    }
+
+    async function searchMine() {
+      const whatsapp = digits($('my-whatsapp').value);
+      if (whatsapp.length < 10) return toast('Informe o WhatsApp com DDD.', 'error');
+      $('my-results').innerHTML = '<div class="empty-state">Buscando…</div>';
+      try {
+        const [bookings, online] = await Promise.all([
+          api(`/api/bookings?whatsapp=${encodeURIComponent(whatsapp)}`),
+          api(`/api/online/orders?whatsapp=${encodeURIComponent(whatsapp)}`),
+        ]);
+        const html = [
+          ...bookings.bookings.map((b) => bookingCard(b, whatsapp)),
+          ...online.orders.map((o) => onlineCard(o, whatsapp)),
+        ].join('');
+        $('my-results').innerHTML = html || '<div class="empty-state">Nenhum agendamento encontrado para este WhatsApp.</div>';
+        bindCustomerActions($('my-results'), whatsapp, searchMine);
+        if (bookings.bookings.some((b) => b.status === 'pending') ||
+            online.orders.some((o) => o.status === 'pending_payment')) {
+          state.timers.push(setInterval(searchMine, 15000));
+        }
+      } catch (err) {
+        $('my-results').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+    $('btn-my-search').addEventListener('click', searchMine);
+    $('my-whatsapp').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchMine(); });
+
+    async function searchOnline() {
+      const whatsapp = digits($('online-whatsapp').value);
+      if (whatsapp.length < 10) return toast('Informe o WhatsApp com DDD.', 'error');
+      $('online-results').innerHTML = '<div class="empty-state">Buscando…</div>';
+      try {
+        const data = await api(`/api/online/orders?whatsapp=${encodeURIComponent(whatsapp)}`);
+        $('online-results').innerHTML = data.orders.length
+          ? data.orders.map((o) => onlineCard(o, whatsapp)).join('')
+          : '<div class="empty-state">Nenhuma consultoria online encontrada.</div>';
+        bindCustomerActions($('online-results'), whatsapp, searchOnline);
+        if (data.orders.some((o) => o.status === 'pending_payment')) {
+          state.timers.push(setInterval(searchOnline, 15000));
+        }
+      } catch (err) {
+        $('online-results').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+    $('btn-online-search').addEventListener('click', searchOnline);
+    $('online-whatsapp').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchOnline(); });
+
+    // ---------- Retorno do pagamento ----------
+    async function renderReturn(params) {
+      const nsu = params.get('nsu') || '';
+      const type = params.get('type') === 'online' ? 'online' : 'booking';
+      if (!nsu) {
+        $('return-body').innerHTML = '<div class="result-card"><h1>Reserva não informada</h1><p><a href="#/agendar">Agendar novamente</a></p></div>';
+        return;
+      }
+      const poll = async () => {
+        try {
+          const data = await api(type === 'online'
+            ? `/api/online/order/${encodeURIComponent(nsu)}`
+            : `/api/booking/${encodeURIComponent(nsu)}`);
+          const paid = type === 'online'
+            ? ['paid', 'ready'].includes(data.status)
+            : data.status === 'paid';
+          if (paid) {
+            clearTimers();
+            const whatsapp = sessionStorage.getItem('mm_online_whatsapp') || '';
+            $('return-body').innerHTML = `<div class="result-card">
+              <div class="result-icon ok">✓</div><h1>Pagamento aprovado!</h1>
+              <p>${type === 'online'
+                ? 'Sua consultoria online foi confirmada. Acompanhe fotos e resultado na área do cliente.'
+                : `Seu sinal foi aprovado e a vaga de ${fmtDate(data.date)} às ${esc(data.time)} está garantida. Restante de R$ 50 no dia.`}</p>
+              ${type === 'online' && data.status === 'ready' && data.result_text
+                ? `<div class="result-details" style="white-space:pre-wrap;text-align:left">${esc(data.result_text)}</div>` : ''}
+              ${type === 'online' && data.has_result_file && whatsapp
+                ? '<p><button class="btn btn-gold" id="return-download">📥 Baixar resultado</button></p>' : ''}
+              <p><a class="btn btn-gold" href="${type === 'online' ? '#/online' : '#/meus-agendamentos'}">Minha área</a>
+              <a class="btn btn-outline" href="#/">Voltar ao início</a></p></div>`;
+            $('return-download')?.addEventListener('click', () => downloadApiFile(
+              `/api/online/result-file/${encodeURIComponent(nsu)}?whatsapp=${encodeURIComponent(whatsapp)}`,
+              'resultado-avaliacao-mm-team',
+            ).catch((err) => toast(err.message, 'error')));
+            return;
+          }
+          if (['cancelled', 'expired'].includes(data.status)) {
+            clearTimers();
+            $('return-body').innerHTML = `<div class="result-card"><div class="result-icon err">✕</div>
+              <h1>${data.status === 'cancelled' ? 'Reserva cancelada' : 'Reserva expirada'}</h1>
+              <p><a class="btn btn-gold" href="#/agendar">Agendar novamente</a></p></div>`;
+            return;
+          }
+          $('return-body').innerHTML = `<div class="result-card"><div class="result-icon warn">⏳</div>
+            <h1>Pagamento ainda não identificado</h1>
+            <p>Estamos verificando automaticamente com a InfinitePay, sem precisar de comprovante.</p>
+            ${type === 'booking' && data.checkout_url
+              ? `<p><a class="btn btn-gold" href="${esc(checkoutUrl(data.checkout_url))}">Ir para o pagamento</a></p>` : ''}
+            </div>`;
+        } catch (err) {
+          clearTimers();
+          $('return-body').innerHTML = `<div class="result-card"><h1>Erro ao verificar</h1><p>${esc(err.message)}</p></div>`;
+        }
+      };
+      await poll();
+      state.timers.push(setInterval(poll, 2500));
+    }
+
+    // ---------- Checkout de demonstração ----------
+    async function renderCheckoutDemo(params) {
+      const nsu = params.get('nsu') || '';
+      const type = params.get('type') === 'online' ? 'online' : 'booking';
+      if (!nsu) {
+        $('checkout-body').innerHTML = '<div class="result-card"><h1>Reserva não informada</h1></div>';
+        return;
+      }
+      try {
+        const data = await api(type === 'online'
+          ? `/api/online/order/${encodeURIComponent(nsu)}`
+          : `/api/booking/${encodeURIComponent(nsu)}`);
+        const amount = type === 'online' ? data.amount : data.amount_paid;
+        $('checkout-body').innerHTML = `<div class="result-card">
+          <div class="label">${type === 'online' ? 'Consultoria online completa' : 'Sinal da avaliação presencial'}</div>
+          <h1>${brl(amount)}</h1>
+          <p>Ambiente de demonstração: nenhuma cobrança real.</p>
+          <div class="pay-methods">
+            <button class="pay-method" data-demo-method="pix">⚡ Pagar com Pix</button>
+            <button class="pay-method" data-demo-method="cartao">💳 Pagar com cartão</button>
+          </div></div>`;
+        $$('[data-demo-method]').forEach((btn) => btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            await api(type === 'online' ? '/api/demo/pay-online' : '/api/demo/pay', {
+              method: 'POST', body: { nsu, method: btn.dataset.demoMethod },
+            });
+            window.location.hash = `#/retorno?nsu=${encodeURIComponent(nsu)}${type === 'online' ? '&type=online' : ''}`;
+          } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+        }));
+      } catch (err) {
+        $('checkout-body').innerHTML = `<div class="result-card"><h1>Reserva não encontrada</h1><p>${esc(err.message)}</p></div>`;
+      }
+    }
+
+    // ---------- Painel do treinador ----------
+    function showAdminAuth(needsSetup) {
+      $('admin-auth').classList.remove('hidden');
+      $('admin-dashboard').classList.add('hidden');
+      $('admin-setup').classList.toggle('hidden', !needsSetup);
+      $('admin-login').classList.toggle('hidden', needsSetup);
+    }
+
+    function showAdminDashboard() {
+      $('admin-auth').classList.add('hidden');
+      $('admin-dashboard').classList.remove('hidden');
+      if (!state.adminDate) {
+        state.adminDate = state.window?.months?.[0]?.key
+          ? `${state.window.months[0].key}-01`
+          : new Date().toISOString().slice(0, 10);
+      }
+      $('admin-date').value = state.adminDate;
+      const monthSelect = $('admin-history-month');
+      if (state.window && monthSelect.options.length <= 1) {
+        monthSelect.innerHTML = '<option value="">Todos</option>' + state.window.months
+          .map((m) => `<option value="${m.key}">${esc(m.label)}</option>`).join('');
+      }
+      loadAdminAgenda();
+    }
+
+    async function initAdmin() {
+      try {
+        const session = await api('/api/admin/session');
+        $('admin-demo-banner').innerHTML = session.demoPayments || session.demoWhatsapp
+          ? `<div class="demo-banner">🧪 <span><b>Modo demonstração:</b> ${[
+              session.demoPayments ? 'pagamentos simulados' : '',
+              session.demoWhatsapp ? 'WhatsApp em modo registro' : '',
+            ].filter(Boolean).join(' · ')}</span></div>`
+          : '';
+        if (session.needsSetup) showAdminAuth(true);
+        else if (session.ok) showAdminDashboard();
+        else showAdminAuth(false);
+      } catch (err) {
+        showAdminAuth(false);
+        toast(err.message, 'error');
+      }
+    }
+
+    $('btn-admin-setup').addEventListener('click', async () => {
+      const password = $('admin-new-password').value;
+      if (password.length < 6) return toast('A senha deve ter pelo menos 6 caracteres.', 'error');
+      if (password !== $('admin-confirm-password').value) return toast('As senhas não conferem.', 'error');
+      try {
+        const data = await api('/api/admin/setup', { method: 'POST', body: { password } });
+        setAdminToken(data.token);
+        toast('Senha criada. Bem-vindo!', 'success');
+        showAdminDashboard();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    $('btn-admin-login').addEventListener('click', async () => {
+      try {
+        const data = await api('/api/admin/login', {
+          method: 'POST', body: { password: $('admin-password').value },
+        });
+        setAdminToken(data.token);
+        toast('Bem-vindo, Treinador!', 'success');
+        showAdminDashboard();
+      } catch (err) {
+        if (err.data?.needsSetup) showAdminAuth(true);
+        toast(err.message, 'error');
+      }
+    });
+    $('admin-password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('btn-admin-login').click();
+    });
+
+    $('btn-admin-logout').addEventListener('click', async () => {
+      try { await api('/api/admin/logout', { method: 'POST', body: {} }); } catch {}
+      setAdminToken('');
+      showAdminAuth(false);
+    });
+
+    $('btn-admin-password').addEventListener('click', async () => {
+      const current = prompt('Senha atual:');
+      if (current == null) return;
+      const newPassword = prompt('Nova senha (mínimo 6 caracteres):');
+      if (newPassword == null) return;
+      try {
+        await api('/api/admin/password', { method: 'POST', body: { current, newPassword } });
+        toast('Senha alterada.', 'success');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    $$('[data-admin-tab]').forEach((btn) => btn.addEventListener('click', () => {
+      ['agenda', 'history', 'online', 'notifications'].forEach((tab) => {
+        $(`admin-tab-${tab}`).classList.toggle('hidden', tab !== btn.dataset.adminTab);
+      });
+      if (btn.dataset.adminTab === 'agenda') loadAdminAgenda();
+      if (btn.dataset.adminTab === 'history') loadAdminHistory();
+      if (btn.dataset.adminTab === 'online') loadAdminOnline();
+      if (btn.dataset.adminTab === 'notifications') loadAdminNotifications();
+    }));
+
+    function shiftAdminDate(direction) {
+      const date = new Date(`${state.adminDate}T00:00:00Z`);
+      if (state.adminMode === 'month') date.setUTCMonth(date.getUTCMonth() + direction);
+      else date.setUTCDate(date.getUTCDate() + direction * (state.adminMode === 'week' ? 7 : 1));
+      state.adminDate = date.toISOString().slice(0, 10);
+      $('admin-date').value = state.adminDate;
+      loadAdminAgenda();
+    }
+    $('admin-prev').addEventListener('click', () => shiftAdminDate(-1));
+    $('admin-next').addEventListener('click', () => shiftAdminDate(1));
+    $('admin-refresh').addEventListener('click', loadAdminAgenda);
+    $('admin-view-mode').addEventListener('change', () => {
+      state.adminMode = $('admin-view-mode').value;
+      loadAdminAgenda();
+    });
+    $('admin-date').addEventListener('change', () => {
+      state.adminDate = $('admin-date').value;
+      loadAdminAgenda();
+    });
+
+    function adminBookingActions(b) {
+      if (!b) return '';
+      return `<div class="cell-actions">
+        <button class="btn btn-outline btn-sm" data-admin-reschedule="${b.id}">Remarcar</button>
+        <button class="btn btn-danger btn-sm" data-admin-cancel="${b.id}">Cancelar</button></div>`;
+    }
+
+    function bindAdminBookingActions(root, refresh) {
+      $$('[data-admin-cancel]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        if (!confirm('Cancelar este agendamento?')) return;
+        try {
+          await api(`/api/admin/booking/${btn.dataset.adminCancel}/cancel`, { method: 'POST', body: {} });
+          toast('Agendamento cancelado.', 'success'); refresh();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+      $$('[data-admin-reschedule]', root).forEach((btn) => btn.addEventListener('click', async () => {
+        const date = prompt('Nova data (AAAA-MM-DD):');
+        if (!date) return;
+        const time = prompt('Novo horário (HH:MM):');
+        if (!time) return;
+        try {
+          await api(`/api/admin/booking/${btn.dataset.adminReschedule}/reschedule`, {
+            method: 'POST', body: { date, time },
+          });
+          toast('Agendamento remarcado.', 'success'); refresh();
+        } catch (err) { toast(err.message, 'error'); }
+      }));
+    }
+
+    async function loadAdminAgenda() {
+      if (!state.adminDate) return;
+      $('admin-agenda').innerHTML = '<div class="empty-state">Carregando agenda…</div>';
+      try {
+        const data = await api(`/api/admin/agenda?view=${state.adminMode}&date=${encodeURIComponent(state.adminDate)}`);
+        if (data.view === 'day') {
+          $('admin-date-label').textContent = `${data.day.weekdayName}, ${fmtDate(data.day.date)} · ${data.day.clientsCount} cliente(s)`;
+          $('admin-agenda').innerHTML = `
+            <div class="toolbar">
+              <span class="badge">${statusLabel(data.day.status)}</span>
+              ${data.day.reason ? `<span class="muted">${esc(data.day.reason)}</span>` : ''}
+              <button class="btn btn-outline btn-sm" id="admin-block-day">Bloquear dia</button>
+              <button class="btn btn-outline btn-sm" id="admin-unblock-day">Liberar dia</button>
+            </div>` + data.day.slots.map((slot) => `<div class="booking-item">
+              <div class="bi-main"><div class="bi-name">${slot.time} · ${statusLabel(slot.status)}</div>
+              ${slot.booking
+                ? `<div class="bi-meta"><b>${esc(slot.booking.name)}</b> · 📱 ${esc(slot.booking.whatsapp)}</div>
+                   <div class="bi-meta">💳 ${brl(slot.booking.amount_paid)} · ${methodLabel(slot.booking.payment_method)} · ${statusLabel(slot.booking.status)}${slot.booking.paid_at ? ` · aprovado ${fmtDateTime(slot.booking.paid_at)}` : ''}</div>`
+                : '<div class="bi-meta">Vago</div>'}
+              </div><div class="bi-side">${slot.booking ? adminBookingActions(slot.booking)
+                : slot.status === 'bloqueado'
+                  ? `<button class="btn btn-outline btn-sm" data-admin-unblock-time="${slot.time}">Liberar</button>`
+                  : `<button class="btn btn-outline btn-sm" data-admin-block-time="${slot.time}">Bloquear</button>`}</div>
+            </div>`).join('');
+          $('admin-block-day').addEventListener('click', () => adminBlock(state.adminDate, null));
+          $('admin-unblock-day').addEventListener('click', () => adminUnblock(state.adminDate, null));
+          $$('[data-admin-block-time]').forEach((btn) => btn.addEventListener('click', () => adminBlock(state.adminDate, btn.dataset.adminBlockTime)));
+          $$('[data-admin-unblock-time]').forEach((btn) => btn.addEventListener('click', () => adminUnblock(state.adminDate, btn.dataset.adminUnblockTime)));
+          bindAdminBookingActions($('admin-agenda'), loadAdminAgenda);
+        } else if (data.view === 'week') {
+          $('admin-date-label').textContent = `Semana de ${fmtDate(data.weekStart)}`;
+          $('admin-agenda').innerHTML = data.days.map((day) => `<div class="booking-item" style="flex-direction:column;align-items:stretch">
+            <div class="bi-name">${esc(day.weekdayName)} · ${fmtDate(day.date)} · ${day.clientsCount} cliente(s) · ${statusLabel(day.status)}</div>
+            ${day.bookings.length ? day.bookings.map((b) => `<div class="bi-meta">${b.time} — <b>${esc(b.name)}</b> · ${esc(b.whatsapp)} · ${statusLabel(b.status)} ${adminBookingActions(b)}</div>`).join('') : '<div class="bi-meta">Sem clientes.</div>'}
+          </div>`).join('');
+          bindAdminBookingActions($('admin-agenda'), loadAdminAgenda);
+        } else {
+          $('admin-date-label').textContent = data.monthLabel;
+          $('admin-agenda').innerHTML = `<div class="cal-grid">${data.days.map((day) =>
+            `<button type="button" class="cal-day st-${day.status}" data-admin-day="${day.date}">
+              <span class="d-num">${Number(day.date.split('-')[2])}</span>
+              <span class="d-label">${day.clientsCount} cliente(s)</span></button>`).join('')}</div>`;
+          $$('[data-admin-day]').forEach((btn) => btn.addEventListener('click', () => {
+            state.adminDate = btn.dataset.adminDay;
+            state.adminMode = 'day';
+            $('admin-view-mode').value = 'day';
+            $('admin-date').value = state.adminDate;
+            loadAdminAgenda();
+          }));
+        }
+      } catch (err) {
+        if (err.status === 401) { setAdminToken(''); showAdminAuth(false); }
+        $('admin-agenda').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function adminBlock(date, time) {
+      try {
+        await api('/api/admin/block', { method: 'POST', body: { date, time } });
+        toast('Bloqueio salvo.', 'success'); loadAdminAgenda();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+    async function adminUnblock(date, time) {
+      try {
+        await api('/api/admin/unblock', { method: 'POST', body: { date, time } });
+        toast('Horário liberado.', 'success'); loadAdminAgenda();
+      } catch (err) { toast(err.message, 'error'); }
+    }
+
+    async function loadAdminHistory() {
+      $('admin-history').innerHTML = '<div class="empty-state">Carregando histórico…</div>';
+      try {
+        const month = $('admin-history-month').value;
+        const data = await api(`/api/admin/bookings${month ? `?month=${encodeURIComponent(month)}` : ''}`);
+        const byDay = {};
+        data.bookings.forEach((b) => { (byDay[b.date] ||= []).push(b); });
+        $('admin-history').innerHTML = Object.keys(byDay).sort().map((date) => `
+          <div class="booking-item" style="flex-direction:column;align-items:stretch">
+            <div class="bi-name">${fmtDate(date)} · ${byDay[date].length} cliente(s)</div>
+            ${byDay[date].map((b) => `<div class="bi-meta">${b.time} — <b>${esc(b.name)}</b> · 📱 ${esc(b.whatsapp)} ·
+              ${brl(b.amount_paid)} · ${methodLabel(b.payment_method)} · ${statusLabel(b.status)}
+              ${b.paid_at ? `· aprovado ${fmtDateTime(b.paid_at)}` : ''} ${adminBookingActions(b)}</div>`).join('')}
+          </div>`).join('') || '<div class="empty-state">Nenhum agendamento no período.</div>';
+        bindAdminBookingActions($('admin-history'), loadAdminHistory);
+      } catch (err) {
+        $('admin-history').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+    $('admin-history-refresh').addEventListener('click', loadAdminHistory);
+    $('admin-history-month').addEventListener('change', loadAdminHistory);
+
+    async function loadAdminOnline() {
+      $('admin-online').innerHTML = '<div class="empty-state">Carregando avaliações online…</div>';
+      try {
+        const data = await api('/api/admin/online-orders');
+        $('admin-online').innerHTML = data.orders.map((o) => {
+          const photos = ['front', 'side', 'back'].map((kind) => {
+            const photo = (o.photos || []).find((p) => p.kind === kind);
+            return photo
+              ? `<a class="online-photo" href="#" data-admin-photo="${photo.id}"><img data-admin-photo-img="${photo.id}" alt="${photoLabel(kind)}"><span>${photoLabel(kind)}</span></a>`
+              : `<div class="online-photo missing"><span>${photoLabel(kind)}</span><small>sem foto</small></div>`;
+          }).join('');
+          const finish = o.status === 'ready'
+            ? `<div style="margin-top:12px"><b>🏆 Consultoria pronta</b>${o.result_text ? `<div style="white-space:pre-wrap">${esc(o.result_text)}</div>` : ''}</div>`
+            : `<div class="form-field" style="margin-top:12px"><label>Resultado</label>
+                <textarea id="result-text-${esc(o.order_nsu)}" rows="5" ${o.status === 'paid' ? '' : 'disabled'}></textarea></div>
+               <div class="form-field"><label>Anexo opcional</label>
+                <input type="file" id="result-file-${esc(o.order_nsu)}" accept=".pdf,image/*,.doc,.docx" ${o.status === 'paid' ? '' : 'disabled'}></div>
+               <button class="btn btn-gold btn-sm" data-admin-ready="${o.id}" data-nsu="${esc(o.order_nsu)}" ${o.status === 'paid' ? '' : 'disabled'}>Marcar como pronta e notificar</button>`;
+          return `<div class="booking-item" style="flex-direction:column;align-items:stretch">
+            <div class="bi-name">${esc(o.name)} · ${statusLabel(o.status)} · R$ 90,00</div>
+            <div class="bi-meta">📱 ${esc(o.whatsapp)} · Pedido ${esc(o.order_nsu)} · ${fmtDateTime(o.created_at)}</div>
+            <div class="bi-meta">⚖️ ${o.weight_kg ?? '—'} kg · 📏 ${o.height_cm ?? '—'} cm · 🎂 ${o.age ?? '—'} anos · 🎯 ${goalLabel(o.goal)}</div>
+            ${o.history ? `<div class="bi-meta">📝 ${esc(o.history)}</div>` : ''}
+            <div class="online-photos">${photos}</div>${finish}</div>`;
+        }).join('') || '<div class="empty-state">Nenhuma consultoria online ainda.</div>';
+
+        $$('[data-admin-photo-img]').forEach(async (img) => {
+          try {
+            const blob = await apiBlob(`/api/admin/online-photo/${img.dataset.adminPhotoImg}`);
+            img.src = URL.createObjectURL(blob);
+          } catch { img.alt = 'Foto indisponível'; }
+        });
+        $$('[data-admin-photo]').forEach((link) => link.addEventListener('click', async (e) => {
+          e.preventDefault();
+          const win = window.open('', '_blank');
+          try {
+            const blob = await apiBlob(`/api/admin/online-photo/${link.dataset.adminPhoto}`);
+            const url = URL.createObjectURL(blob);
+            if (win) win.location.href = url; else window.location.href = url;
+          } catch (err) { if (win) win.close(); toast(err.message, 'error'); }
+        }));
+        $$('[data-admin-ready]').forEach((btn) => btn.addEventListener('click', async () => {
+          const text = $(`result-text-${btn.dataset.nsu}`).value.trim();
+          const file = $(`result-file-${btn.dataset.nsu}`).files[0];
+          if (!text && !file) return toast('Escreva o resultado ou anexe um arquivo.', 'error');
+          const fd = new FormData();
+          fd.append('result_text', text);
+          if (file) fd.append('resultado', file);
+          btn.disabled = true;
+          try {
+            await api(`/api/admin/online/${btn.dataset.adminReady}/ready`, { method: 'POST', body: fd });
+            toast('Avaliação pronta. Cliente notificado.', 'success');
+            loadAdminOnline();
+          } catch (err) { toast(err.message, 'error'); btn.disabled = false; }
+        }));
+      } catch (err) {
+        $('admin-online').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+    $('admin-online-refresh').addEventListener('click', loadAdminOnline);
+
+    async function loadAdminNotifications() {
+      $('admin-notifications').innerHTML = '<div class="empty-state">Carregando notificações…</div>';
+      try {
+        const data = await api('/api/admin/notifications');
+        $('admin-notifications').innerHTML = data.notifications.map((n) => `
+          <div class="booking-item"><div class="bi-main">
+            <div class="bi-name">${esc(n.purpose)} · ${esc(n.mode)}</div>
+            <div class="bi-meta">${fmtDateTime(n.created_at)} · ${esc(n.recipient)} · ${esc(n.template)}</div>
+            <div class="bi-meta">${esc(n.response || '')}</div>
+          </div></div>`).join('') || '<div class="empty-state">Nenhuma notificação registrada.</div>';
+      } catch (err) {
+        $('admin-notifications').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+    $('admin-notifications-refresh').addEventListener('click', loadAdminNotifications);
+
+    // ---------- Inicialização ----------
+    async function init() {
+      if (!apiConfigured()) {
+        $('demo-banner').innerHTML = '<div class="demo-banner">⚠️ <span>Configure <b>API_BASE_URL</b> no início deste index.html com a URL pública da Edge Function do Supabase.</span></div>';
+        $('footer-mode').innerHTML = '<span class="badge b-pending">Backend não configurado</span>';
+        await route();
+        return;
+      }
+      try {
+        const cfg = await api('/api/config');
+        state.config = cfg;
+        state.window = cfg.window;
+        const todayMonth = cfg.window.today.slice(0, 7);
+        state.month = cfg.window.months.some((m) => m.key === todayMonth)
+          ? todayMonth : cfg.window.months[0].key;
+        $('pending-minutes').textContent = `${cfg.pendingMinutes} minutos`;
+        if (cfg.demoPayments || cfg.demoWhatsapp) {
+          $('demo-banner').innerHTML = `<div class="demo-banner">🧪 <span><b>Modo demonstração:</b> ${[
+            cfg.demoPayments ? 'pagamentos simulados' : '',
+            cfg.demoWhatsapp ? 'WhatsApp em modo registro' : '',
+          ].filter(Boolean).join(' · ')}</span></div>`;
+        }
+        $('footer-mode').innerHTML = cfg.demoPayments
+          ? '<span class="badge b-pending">Modo demonstração</span>'
+          : '<span class="badge b-paid">Pagamentos ao vivo via InfinitePay</span>';
+        await loadCalendar();
+      } catch (err) {
+        $('demo-banner').innerHTML = `<div class="demo-banner">⚠️ <span>${esc(err.message)}</span></div>`;
+      }
+      await route();
+    }
+
+    window.addEventListener('hashchange', route);
+    init();
+  })();
+  </script>
+</body>
+</html>
