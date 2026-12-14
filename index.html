@@ -634,7 +634,7 @@ img { max-width: 100%; }
 
 .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-.b-livre, .b-paid { color: var(--green); background: rgba(76, 195, 138, 0.1); border-color: rgba(76, 195, 138, 0.35); }
+.b-livre, .b-paid, .b-confirmed { color: var(--green); background: rgba(76, 195, 138, 0.1); border-color: rgba(76, 195, 138, 0.35); }
 .b-ultimas { color: var(--amber); background: rgba(230, 185, 61, 0.1); border-color: rgba(230, 185, 61, 0.35); }
 .b-lotado, .b-cancelled { color: var(--red); background: rgba(229, 72, 77, 0.1); border-color: rgba(229, 72, 77, 0.35); }
 .b-pending, .b-expired { color: var(--amber); background: rgba(230, 185, 61, 0.1); border-color: rgba(230, 185, 61, 0.35); }
@@ -1356,6 +1356,31 @@ body.has-whatsapp-float {
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0; }
     .toolbar input, .toolbar select { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .admin-grid { display: grid; gap: 14px; }
+    .finance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0; }
+    .finance-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .finance-card span { color: var(--muted); font-size: 13px; display: block; }
+    .finance-card b { color: var(--gold-light); font-size: 24px; display: block; margin: 4px 0; }
+    .finance-card small { color: var(--muted-2); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; margin: 0 0 22px; }
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; overflow: hidden; }
+    .chart-card h3 { margin: 0 0 4px; font-size: 17px; }
+    .chart-best { color: var(--gold-light); font-size: 13px; margin-bottom: 14px; }
+    .chart-scroll { overflow-x: auto; padding-bottom: 4px; }
+    .bar-chart { display: flex; align-items: stretch; gap: 8px; min-height: 220px; }
+    .bar-column { flex: 1 0 42px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 42px; }
+    .bar-value { color: var(--muted); font-size: 11px; line-height: 1.25; text-align: center; min-height: 28px; }
+    .bar-track { width: min(34px, 80%); height: 132px; display: flex; flex-direction: column-reverse; justify-content: flex-start; background: rgba(255,255,255,.035); border: 1px solid var(--border-soft); border-radius: 8px 8px 3px 3px; overflow: hidden; }
+    .bar-segment { width: 100%; min-height: 0; }
+    .bar-presencial { background: linear-gradient(180deg, var(--gold-light), var(--gold)); }
+    .bar-manual { background: repeating-linear-gradient(45deg, #f6dc8a 0 5px, #b98a22 5px 10px); }
+    .bar-online { background: linear-gradient(180deg, #e8e8ee, #8d8d99); }
+    .bar-column.best .bar-track { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,.28), 0 0 18px rgba(212,175,55,.22); }
+    .bar-column.best .bar-label { color: var(--gold-light); font-weight: 800; }
+    .bar-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; color: var(--muted); font-size: 12px; margin-top: 12px; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .manual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 14px; }
     .muted { color: var(--muted); }
     .hidden { display: none !important; }
     textarea, select { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font: inherit; }
@@ -1592,6 +1617,8 @@ body.has-whatsapp-float {
         </div>
 
         <div id="admin-dashboard" class="hidden">
+          <div id="admin-finance" class="finance-grid" aria-live="polite"></div>
+          <div id="admin-charts" class="charts-grid" aria-live="polite"></div>
           <div class="toolbar">
             <button class="btn btn-outline btn-sm" data-admin-tab="agenda">Agenda</button>
             <button class="btn btn-outline btn-sm" data-admin-tab="history">Histórico</button>
@@ -1612,6 +1639,25 @@ body.has-whatsapp-float {
               <button class="btn btn-gold btn-sm" id="admin-refresh">Atualizar</button>
               <strong id="admin-date-label"></strong>
             </div>
+            <form id="admin-manual-form" class="booking-card" style="margin-bottom:18px">
+              <h3>Adicionar aluno manualmente</h3>
+              <p class="muted">Para quem chamou no WhatsApp e não sabe usar o site. O horário fica ocupado na agenda e no site público.</p>
+              <div class="manual-grid">
+                <div class="form-field"><label for="manual-name">Nome do aluno *</label><input id="manual-name" autocomplete="name" required /></div>
+                <div class="form-field"><label for="manual-whatsapp">WhatsApp (com DDD) *</label><input id="manual-whatsapp" inputmode="numeric" required /></div>
+                <div class="form-field"><label for="manual-date">Data *</label><input id="manual-date" type="date" required /></div>
+                <div class="form-field"><label for="manual-time">Horário livre *</label><select id="manual-time" required><option value="">Escolha a data</option></select></div>
+                <div class="form-field"><label for="manual-deposit">Situação do sinal *</label>
+                  <select id="manual-deposit" required>
+                    <option value="paid">Já pagou o sinal (R$ 40)</option>
+                    <option value="pay_on_day">Pagará no dia</option>
+                    <option value="pending" selected>Pendente</option>
+                  </select>
+                </div>
+                <div class="form-field"><label for="manual-notes">Observações</label><input id="manual-notes" placeholder="Opcional" /></div>
+              </div>
+              <button class="btn btn-gold" id="btn-admin-manual" type="submit">Agendar aluno</button>
+            </form>
             <div id="admin-agenda" class="admin-grid"></div>
           </div>
 
@@ -1724,10 +1770,10 @@ body.has-whatsapp-float {
     const brl = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const fmtDate = (key) => key ? key.split('-').reverse().join('/') : '';
     const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('pt-BR') : '—';
-    const methodLabel = (m) => m === 'pix' ? 'Pix' : m === 'cartao' ? 'Cartão de crédito' : '—';
+    const methodLabel = (m) => m === 'pix' ? 'Pix' : m === 'cartao' ? 'Cartão de crédito' : m === 'manual' ? 'Manual (painel)' : '—';
     const statusLabel = (s) => ({
       livre: 'Livre', ultimas: 'Últimas vagas', lotado: 'Lotado', fechado: 'Fechado',
-      feriado: 'Feriado', bloqueado: 'Bloqueado', pending: 'Pendente', paid: 'Aprovado',
+      feriado: 'Feriado', bloqueado: 'Bloqueado', pending: 'Pendente', paid: 'Aprovado', confirmed: 'Confirmado',
       cancelled: 'Cancelado', expired: 'Expirado', pending_payment: 'Aguardando pagamento',
       ready: 'Avaliação pronta',
     }[s] || s);
@@ -1736,6 +1782,10 @@ body.has-whatsapp-float {
       condicionamento: 'Condicionamento', outro: 'Outro',
     }[g] || g || '—');
     const photoLabel = (k) => ({ front: 'Frente', side: 'Lado', back: 'Costas' }[k] || k);
+    const depositLabel = (b) => b?.source === 'manual'
+      ? ({ paid: 'Sinal já pago (manual)', pay_on_day: 'Sinal pagará no dia', pending: 'Sinal pendente' }[b.deposit_status] || 'Manual')
+      : '';
+    const bookingMeta = (b) => [depositLabel(b), b?.notes ? `Obs.: ${b.notes}` : ''].filter(Boolean).join(' · ');
 
     function toast(message, type = 'info') {
       const el = document.createElement('div');
@@ -1752,7 +1802,7 @@ body.has-whatsapp-float {
         : d.length <= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
         : `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
     }
-    ['f-whatsapp', 'o-whatsapp', 'my-whatsapp', 'online-whatsapp'].forEach((id) => {
+    ['f-whatsapp', 'o-whatsapp', 'my-whatsapp', 'online-whatsapp', 'manual-whatsapp'].forEach((id) => {
       $(id).addEventListener('input', () => maskWhatsapp($(id)));
     });
 
@@ -1962,12 +2012,12 @@ body.has-whatsapp-float {
       const actions = b.status === 'pending'
         ? `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar sinal</button>
            <button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>`
-        : b.status === 'paid'
+        : ['paid', 'confirmed'].includes(b.status)
           ? `<button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>` : '';
       return `<div class="booking-item"><div class="bi-main">
         <div class="bi-name">${esc(b.name)} · Avaliação presencial</div>
         <div class="bi-meta">📅 ${fmtDate(b.date)} às <b>${esc(b.time)}</b></div>
-        <div class="bi-meta">💳 Sinal ${brl(b.amount_paid)} · ${methodLabel(b.payment_method)} · Restante no dia R$ 50,00</div>
+        <div class="bi-meta">💳 ${b.status === 'paid' ? `Sinal ${brl(b.amount_paid)} · ${methodLabel(b.payment_method)} · Restante no dia R$ 50,00` : `${esc(depositLabel(b) || 'Sinal pendente')} · Total no dia R$ 90,00`}</div>
         ${b.paid_at ? `<div class="bi-meta">✓ Aprovado em ${fmtDateTime(b.paid_at)}</div>` : ''}
         </div><div class="bi-side"><span class="badge">${statusLabel(b.status)}</span><div class="cell-actions">${actions}</div></div></div>`;
     }
@@ -2210,6 +2260,17 @@ body.has-whatsapp-float {
           : new Date().toISOString().slice(0, 10);
       }
       $('admin-date').value = state.adminDate;
+      $('manual-date').value = state.adminDate;
+      if (state.window?.months?.length) {
+        const firstMonth = state.window.months[0].key;
+        const lastMonth = state.window.months[state.window.months.length - 1].key;
+        const [lastYear, lastMonthNumber] = lastMonth.split('-').map(Number);
+        const lastDay = new Date(Date.UTC(lastYear, lastMonthNumber, 0)).getUTCDate();
+        $('manual-date').min = `${firstMonth}-01`;
+        $('manual-date').max = `${lastMonth}-${String(lastDay).padStart(2, '0')}`;
+      }
+      loadAdminFinance();
+      loadManualSlots();
       const monthSelect = $('admin-history-month');
       if (state.window && monthSelect.options.length <= 1) {
         monthSelect.innerHTML = '<option value="">Todos</option>' + state.window.months
@@ -2312,6 +2373,136 @@ body.has-whatsapp-float {
       loadAdminAgenda();
     });
 
+
+    function renderAdminFinance(data) {
+      if (!data?.received) return;
+      const card = (label, item, hint) => `<div class="finance-card">
+        <span>${label}</span><b>${brl(item.amount)}</b>
+        <small>${item.count} pagamento(s)${hint ? ` · ${hint}` : ''}</small></div>`;
+      $('admin-finance').innerHTML = [
+        card('Total recebido', data.received.total, 'presencial + online + manual'),
+        card('Recebido no mês atual', data.received.currentMonth),
+        card('Recebido hoje', data.received.today),
+        card('Presencial pelo site', data.received.presencial, 'sinais de R$ 40'),
+        card('Online', data.received.online, 'R$ 90 integral'),
+        card('Manual já pago', data.received.manual, 'lançado pelo painel'),
+        `<div class="finance-card"><span>A receber no dia</span>
+          <b>${brl(data.receivable.expectedAtAppointments.amount)}</b>
+          <small>${data.receivable.remainingOnDay.count} restante(s) de R$ 50 ·
+          ${data.receivable.manualDepositPending.count} sinal(is) manual(is) pendente(s)</small></div>`,
+      ].join('');
+    }
+
+
+    function renderAdminCharts(charts) {
+      const box = $('admin-charts');
+      if (!charts) { box.innerHTML = ''; return; }
+      const legend = `<div class="chart-legend">
+        <span><i class="legend-dot bar-presencial"></i>Presencial site</span>
+        <span><i class="legend-dot bar-manual"></i>Manual</span>
+        <span><i class="legend-dot bar-online"></i>Online</span>
+      </div>`;
+      const chart = (title, buckets, best, emptyText) => {
+        const max = Math.max(0, ...(buckets || []).map((bucket) => bucket.amount));
+        const bestText = best && best.amount > 0
+          ? `★ Melhor: <b>${esc(best.label)}</b> · ${brl(best.amount)} · ${best.count} avaliação(ões)`
+          : emptyText;
+        const bars = (buckets || []).map((bucket) => {
+          const segment = (kind) => {
+            const item = bucket[kind] || { amount: 0, count: 0 };
+            const height = max ? (item.amount / max) * 100 : 0;
+            return item.amount > 0
+              ? `<div class="bar-segment bar-${kind}" style="height:${height}%" title="${esc(bucket.label)} · ${kind}: ${brl(item.amount)} · ${item.count} avaliação(ões)"></div>`
+              : '';
+          };
+          const isBest = best && bucket.key === best.key && bucket.amount > 0;
+          return `<div class="bar-column${isBest ? ' best' : ''}">
+            <div class="bar-value">${bucket.amount ? `${brl(bucket.amount)}<br>${bucket.count} aval.` : '—'}</div>
+            <div class="bar-track" role="img" aria-label="${esc(bucket.label)}: ${brl(bucket.amount)}, ${bucket.count} avaliações">
+              ${segment('presencial')}${segment('manual')}${segment('online')}
+            </div>
+            <div class="bar-label">${isBest ? '★ ' : ''}${esc(bucket.label)}</div>
+          </div>`;
+        }).join('');
+        return `<section class="chart-card">
+          <h3>${title}</h3><div class="chart-best">${bestText}</div>
+          <div class="chart-scroll"><div class="bar-chart">${bars}</div></div>${legend}
+        </section>`;
+      };
+      box.innerHTML = [
+        chart('Vendas por dia da semana', charts.byWeekday, charts.bestWeekday,
+          'Sem vendas recebidas ainda.'),
+        chart('Últimos 14 dias', charts.recentDates, charts.bestDate,
+          'Sem vendas recebidas nos últimos 14 dias.'),
+        chart('Últimos 6 meses', charts.recentMonths, charts.bestMonth,
+          'Sem vendas recebidas nos últimos 6 meses.'),
+      ].join('');
+    }
+
+    async function loadAdminFinance() {
+      try {
+        const finance = await api('/api/admin/finance');
+        renderAdminFinance(finance);
+        renderAdminCharts(finance.charts);
+      } catch (err) {
+        $('admin-finance').innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function loadManualSlots() {
+      const date = $('manual-date').value;
+      const select = $('manual-time');
+      if (!date) {
+        select.innerHTML = '<option value="">Escolha a data</option>';
+        return;
+      }
+      select.innerHTML = '<option value="">Carregando horários…</option>';
+      try {
+        const data = await api(`/api/slots?date=${encodeURIComponent(date)}`);
+        const free = data.slots.filter((slot) => slot.status === 'livre');
+        select.innerHTML = free.length
+          ? free.map((slot) => `<option value="${slot.time}">${slot.time}</option>`).join('')
+          : `<option value="">${esc(data.reason || 'Sem horários livres neste dia')}</option>`;
+      } catch (err) {
+        select.innerHTML = `<option value="">${esc(err.message)}</option>`;
+      }
+    }
+
+    $('manual-date').addEventListener('change', loadManualSlots);
+    $('admin-manual-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btn-admin-manual');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/admin/bookings/manual', {
+          method: 'POST',
+          body: {
+            name: $('manual-name').value.trim(),
+            whatsapp: digits($('manual-whatsapp').value),
+            date: $('manual-date').value,
+            time: $('manual-time').value,
+            deposit_status: $('manual-deposit').value,
+            notes: $('manual-notes').value.trim(),
+          },
+        });
+        toast(`Aluno agendado: ${data.booking.name}, ${fmtDate(data.booking.date)} às ${data.booking.time}.`, 'success');
+        renderAdminFinance(data.finance);
+        renderAdminCharts(data.finance?.charts);
+        state.adminDate = data.booking.date;
+        state.adminMode = 'day';
+        $('admin-view-mode').value = 'day';
+        $('admin-date').value = state.adminDate;
+        e.target.reset();
+        $('manual-date').value = data.booking.date;
+        await Promise.all([loadAdminAgenda(), loadManualSlots()]);
+      } catch (err) {
+        toast(err.message, 'error');
+        loadManualSlots();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     function adminBookingActions(b) {
       if (!b) return '';
       return `<div class="cell-actions">
@@ -2324,7 +2515,7 @@ body.has-whatsapp-float {
         if (!confirm('Cancelar este agendamento?')) return;
         try {
           await api(`/api/admin/booking/${btn.dataset.adminCancel}/cancel`, { method: 'POST', body: {} });
-          toast('Agendamento cancelado.', 'success'); refresh();
+          toast('Agendamento cancelado.', 'success'); refresh(); loadAdminFinance(); loadManualSlots();
         } catch (err) { toast(err.message, 'error'); }
       }));
       $$('[data-admin-reschedule]', root).forEach((btn) => btn.addEventListener('click', async () => {
@@ -2336,7 +2527,7 @@ body.has-whatsapp-float {
           await api(`/api/admin/booking/${btn.dataset.adminReschedule}/reschedule`, {
             method: 'POST', body: { date, time },
           });
-          toast('Agendamento remarcado.', 'success'); refresh();
+          toast('Agendamento remarcado.', 'success'); refresh(); loadAdminFinance(); loadManualSlots();
         } catch (err) { toast(err.message, 'error'); }
       }));
     }
@@ -2358,7 +2549,8 @@ body.has-whatsapp-float {
               <div class="bi-main"><div class="bi-name">${slot.time} · ${statusLabel(slot.status)}</div>
               ${slot.booking
                 ? `<div class="bi-meta"><b>${esc(slot.booking.name)}</b> · 📱 ${esc(slot.booking.whatsapp)}</div>
-                   <div class="bi-meta">💳 ${brl(slot.booking.amount_paid)} · ${methodLabel(slot.booking.payment_method)} · ${statusLabel(slot.booking.status)}${slot.booking.paid_at ? ` · aprovado ${fmtDateTime(slot.booking.paid_at)}` : ''}</div>`
+                   <div class="bi-meta">💳 ${slot.booking.status === 'paid' ? brl(slot.booking.amount_paid) : 'Sinal não recebido'} · ${methodLabel(slot.booking.payment_method)} · ${statusLabel(slot.booking.status)}${slot.booking.paid_at ? ` · aprovado ${fmtDateTime(slot.booking.paid_at)}` : ''}</div>
+                   ${bookingMeta(slot.booking) ? `<div class="bi-meta">${esc(bookingMeta(slot.booking))}</div>` : ''}`
                 : '<div class="bi-meta">Vago</div>'}
               </div><div class="bi-side">${slot.booking ? adminBookingActions(slot.booking)
                 : slot.status === 'bloqueado'
@@ -2374,7 +2566,7 @@ body.has-whatsapp-float {
           $('admin-date-label').textContent = `Semana de ${fmtDate(data.weekStart)}`;
           $('admin-agenda').innerHTML = data.days.map((day) => `<div class="booking-item" style="flex-direction:column;align-items:stretch">
             <div class="bi-name">${esc(day.weekdayName)} · ${fmtDate(day.date)} · ${day.clientsCount} cliente(s) · ${statusLabel(day.status)}</div>
-            ${day.bookings.length ? day.bookings.map((b) => `<div class="bi-meta">${b.time} — <b>${esc(b.name)}</b> · ${esc(b.whatsapp)} · ${statusLabel(b.status)} ${adminBookingActions(b)}</div>`).join('') : '<div class="bi-meta">Sem clientes.</div>'}
+            ${day.bookings.length ? day.bookings.map((b) => `<div class="bi-meta">${b.time} — <b>${esc(b.name)}</b> · ${esc(b.whatsapp)} · ${statusLabel(b.status)}${bookingMeta(b) ? ` · ${esc(bookingMeta(b))}` : ''} ${adminBookingActions(b)}</div>`).join('') : '<div class="bi-meta">Sem clientes.</div>'}
           </div>`).join('');
           bindAdminBookingActions($('admin-agenda'), loadAdminAgenda);
         } else {
@@ -2421,7 +2613,8 @@ body.has-whatsapp-float {
           <div class="booking-item" style="flex-direction:column;align-items:stretch">
             <div class="bi-name">${fmtDate(date)} · ${byDay[date].length} cliente(s)</div>
             ${byDay[date].map((b) => `<div class="bi-meta">${b.time} — <b>${esc(b.name)}</b> · 📱 ${esc(b.whatsapp)} ·
-              ${brl(b.amount_paid)} · ${methodLabel(b.payment_method)} · ${statusLabel(b.status)}
+              ${b.status === 'paid' ? brl(b.amount_paid) : 'Sinal não recebido'} · ${methodLabel(b.payment_method)} · ${statusLabel(b.status)}
+              ${bookingMeta(b) ? `· ${esc(bookingMeta(b))}` : ''}
               ${b.paid_at ? `· aprovado ${fmtDateTime(b.paid_at)}` : ''} ${adminBookingActions(b)}</div>`).join('')}
           </div>`).join('') || '<div class="empty-state">Nenhum agendamento no período.</div>';
         bindAdminBookingActions($('admin-history'), loadAdminHistory);
