@@ -1418,8 +1418,15 @@ body.has-whatsapp-float {
     .ba-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin: 22px 0; }
     .ba-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
     .ba-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border-soft); }
+    .ba-photos.has-during { grid-template-columns: repeat(3, 1fr); }
     .ba-photo { position: relative; margin: 0; aspect-ratio: 3 / 4; background: var(--card-2); overflow: hidden; }
     .ba-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ba-photos.has-during .ba-photo img { object-fit: contain; }
+    @media (min-width: 900px) { .ba-card.has-during { grid-column: span 2; } }
+    @media (max-width: 520px) {
+      .ba-photos.has-during .ba-photo { aspect-ratio: 2 / 3; }
+      .ba-photos.has-during .ba-photo figcaption { left: 5px; top: 5px; padding: 2px 7px; font-size: 9px; letter-spacing: .8px; }
+    }
     .ba-photo figcaption { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px;
       background: rgba(10,10,12,.78); border: 1px solid rgba(212,175,55,.45); color: var(--gold-light);
       font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
@@ -1440,7 +1447,7 @@ body.has-whatsapp-float {
     .ba-admin-list { display: grid; gap: 14px; margin-top: 18px; }
     .ba-admin-item { display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-    .ba-thumbs { display: flex; gap: 6px; }
+    .ba-thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
     .ba-thumbs figure { position: relative; margin: 0; width: 74px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--card-2); }
     .ba-thumbs img, .ba-thumbs video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
     .ba-thumbs figcaption { position: absolute; left: 5px; top: 5px; padding: 1px 7px; border-radius: 999px;
@@ -1786,6 +1793,7 @@ body.has-whatsapp-float {
                   </select>
                 </div>
                 <div class="form-field photo-input"><label for="ba-before">Foto antes * (JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-before" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
+                <div class="form-field photo-input"><label for="ba-during">Foto durante (opcional, JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-during" type="file" accept="image/jpeg,image/png,image/webp" /></div>
                 <div class="form-field photo-input"><label for="ba-after">Foto depois * (JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-after" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
                 <div class="form-field photo-input"><label for="ba-video">Vídeo do celular (opcional, MP4, WEBM ou MOV, até 15 MB)</label><input id="ba-video" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" /></div>
               </div>
@@ -3154,13 +3162,17 @@ body.has-whatsapp-float {
           return;
         }
         box.innerHTML = `<div class="ba-grid">${items.map((item) => `
-          <article class="ba-card">
+          <article class="ba-card${item.during_url ? ' has-during' : ''}">
             ${item.video_url ? `<div class="ba-video"><video controls playsinline preload="metadata" src="${esc(apiUrl(item.video_url))}"${item.video_mime ? ` type="${esc(item.video_mime)}"` : ''} aria-label="Vídeo do antes e depois — ${esc(item.title)}"></video></div>` : ''}
-            <div class="ba-photos">
+            <div class="ba-photos${item.during_url ? ' has-during' : ''}">
               <figure class="ba-photo">
                 <img src="${esc(apiUrl(item.before_url))}" alt="Antes — ${esc(item.title)}" loading="lazy" />
                 <figcaption>Antes</figcaption>
               </figure>
+              ${item.during_url ? `<figure class="ba-photo">
+                <img src="${esc(apiUrl(item.during_url))}" alt="Durante — ${esc(item.title)}" loading="lazy" />
+                <figcaption>Durante</figcaption>
+              </figure>` : ''}
               <figure class="ba-photo">
                 <img src="${esc(apiUrl(item.after_url))}" alt="Depois — ${esc(item.title)}" loading="lazy" />
                 <figcaption>Depois</figcaption>
@@ -3204,6 +3216,7 @@ body.has-whatsapp-float {
           <div class="ba-admin-item">
             <div class="ba-thumbs">
               <figure><img data-ba-thumb="${esc(item.before_url)}" alt="Antes — ${esc(item.title)}" /><figcaption>Antes</figcaption></figure>
+              ${item.during_url ? `<figure><img data-ba-thumb="${esc(item.during_url)}" alt="Durante — ${esc(item.title)}" /><figcaption>Durante</figcaption></figure>` : ''}
               <figure><img data-ba-thumb="${esc(item.after_url)}" alt="Depois — ${esc(item.title)}" /><figcaption>Depois</figcaption></figure>
               ${item.video_url ? `<figure><video data-ba-video="${esc(item.video_url)}" controls playsinline preload="metadata" aria-label="Vídeo — ${esc(item.title)}"></video><figcaption>Vídeo</figcaption></figure>` : ''}
             </div>
@@ -3272,6 +3285,7 @@ body.has-whatsapp-float {
       e.preventDefault();
       const title = $('ba-title').value.trim();
       const before = $('ba-before').files[0];
+      const during = $('ba-during').files[0];
       const after = $('ba-after').files[0];
       const video = $('ba-video').files[0];
       if (title.length < 2) return toast('Informe o nome do cliente ou um título.', 'error');
@@ -3279,7 +3293,11 @@ body.has-whatsapp-float {
         return toast('Marque “Cliente autorizou publicar” para cadastrar.', 'error');
       }
       if (!before || !after) return toast('Envie as duas fotos: antes e depois.', 'error');
-      for (const [label, file] of [['antes', before], ['depois', after]]) {
+      for (const [label, file] of [
+        ['antes', before],
+        ...(during ? [['durante', during]] : []),
+        ['depois', after],
+      ]) {
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
           return toast(`Foto ${label}: envie JPG, PNG ou WEBP.`, 'error');
         }
@@ -3294,6 +3312,7 @@ body.has-whatsapp-float {
       fd.append('consent', 'true');
       fd.append('published', $('ba-published').value);
       fd.append('foto_antes', before);
+      if (during) fd.append('foto_durante', during);
       fd.append('foto_depois', after);
       if (video) fd.append('video', video);
       const btn = $('btn-admin-ba');
