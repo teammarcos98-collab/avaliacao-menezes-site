@@ -1423,6 +1423,8 @@ body.has-whatsapp-float {
     .ba-photo figcaption { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px;
       background: rgba(10,10,12,.78); border: 1px solid rgba(212,175,55,.45); color: var(--gold-light);
       font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .ba-video { background: #000; }
+    .ba-video video { width: 100%; max-height: 560px; display: block; background: #000; }
     .ba-body { padding: 18px; }
     .ba-body h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 8px; }
     .ba-meta { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1440,7 +1442,7 @@ body.has-whatsapp-float {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
     .ba-thumbs { display: flex; gap: 6px; }
     .ba-thumbs figure { position: relative; margin: 0; width: 74px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--card-2); }
-    .ba-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ba-thumbs img, .ba-thumbs video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
     .ba-thumbs figcaption { position: absolute; left: 5px; top: 5px; padding: 1px 7px; border-radius: 999px;
       background: rgba(10,10,12,.78); color: var(--gold-light); font-size: 9px; font-weight: 700;
       letter-spacing: 1px; text-transform: uppercase; }
@@ -1633,13 +1635,13 @@ body.has-whatsapp-float {
     <section class="view" id="view-before-after">
       <div class="container">
         <div class="page-head">
-          <h1 class="section-title">Antes e <span class="gold">depois</span></h1>
+          <h1 class="section-title">Se você quer mudança, olha só esses <span class="gold">antes e depois</span></h1>
           <p class="section-sub">Resultados reais de clientes MM Team, com avaliação, treino e acompanhamento do Treinador Marcos Menezes.</p>
         </div>
         <div id="before-after-list" aria-live="polite">
           <div class="empty-state">Carregando resultados…</div>
         </div>
-        <p class="ba-disclaimer">Resultados variam de pessoa para pessoa e dependem de treino, alimentação, rotina e constância. As fotos são publicadas somente com autorização do cliente.</p>
+        <p class="ba-disclaimer">Resultados variam de pessoa para pessoa e dependem de treino, alimentação, rotina e constância. As fotos e os vídeos são publicados somente com autorização do cliente.</p>
       </div>
     </section>
 
@@ -1772,7 +1774,7 @@ body.has-whatsapp-float {
           <div id="admin-tab-before-after" class="hidden">
             <form id="admin-ba-form" class="booking-card" style="margin-bottom:18px">
               <h3>Cadastrar antes e depois</h3>
-              <p class="muted">Só publique fotos de clientes que autorizaram. Sem autorização marcada, o cadastro não é aceito.</p>
+              <p class="muted">Só publique fotos e vídeo de clientes que autorizaram. Sem autorização marcada, o cadastro não é aceito.</p>
               <div class="manual-grid">
                 <div class="form-field"><label for="ba-title">Nome do cliente ou título *</label><input id="ba-title" placeholder="Ex.: Maria S." required /></div>
                 <div class="form-field"><label for="ba-result">Resultado</label><input id="ba-result" placeholder="Ex.: -8 kg" /></div>
@@ -1785,11 +1787,12 @@ body.has-whatsapp-float {
                 </div>
                 <div class="form-field photo-input"><label for="ba-before">Foto antes * (JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-before" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
                 <div class="form-field photo-input"><label for="ba-after">Foto depois * (JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-after" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
+                <div class="form-field photo-input"><label for="ba-video">Vídeo do celular (opcional, MP4, WEBM ou MOV, até 15 MB)</label><input id="ba-video" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" /></div>
               </div>
               <label class="ba-check" for="ba-consent">
                 <input id="ba-consent" type="checkbox" required />
                 <span><b>Cliente autorizou publicar</b>
-                <small>Confirmo que o cliente autorizou a publicação das fotos de antes e depois neste site.</small></span>
+                <small>Confirmo que o cliente autorizou a publicação das fotos e do vídeo de antes e depois neste site.</small></span>
               </label>
               <button class="btn btn-gold" id="btn-admin-ba" type="submit">Salvar antes e depois</button>
             </form>
@@ -1985,7 +1988,17 @@ body.has-whatsapp-float {
           const file = input?.files?.[0];
           if (!file) return toast('Selecione o comprovante do Pix.', 'error');
           if (file.size > 8 * 1024 * 1024) return toast('O comprovante deve ter no máximo 8 MB.', 'error');
-          const fd = new FormData();
+          if (video) {
+        const videoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+        const ext = (video.name.split('.').pop() || '').toLowerCase();
+        if (!videoTypes.includes(video.type) && !['mp4', 'webm', 'mov'].includes(ext)) {
+          return toast('Vídeo: envie MP4, WEBM ou MOV do celular.', 'error');
+        }
+        if (video.size > 15 * 1024 * 1024) {
+          return toast('Vídeo: deve ter no máximo 15 MB. Grave um vídeo mais curto ou reduza a qualidade.', 'error');
+        }
+      }
+      const fd = new FormData();
           fd.append('whatsapp', whatsapp);
           fd.append('comprovante', file);
           const btn = event.currentTarget;
@@ -3142,6 +3155,7 @@ body.has-whatsapp-float {
         }
         box.innerHTML = `<div class="ba-grid">${items.map((item) => `
           <article class="ba-card">
+            ${item.video_url ? `<div class="ba-video"><video controls playsinline preload="metadata" src="${esc(apiUrl(item.video_url))}"${item.video_mime ? ` type="${esc(item.video_mime)}"` : ''} aria-label="Vídeo do antes e depois — ${esc(item.title)}"></video></div>` : ''}
             <div class="ba-photos">
               <figure class="ba-photo">
                 <img src="${esc(apiUrl(item.before_url))}" alt="Antes — ${esc(item.title)}" loading="lazy" />
@@ -3191,6 +3205,7 @@ body.has-whatsapp-float {
             <div class="ba-thumbs">
               <figure><img data-ba-thumb="${esc(item.before_url)}" alt="Antes — ${esc(item.title)}" /><figcaption>Antes</figcaption></figure>
               <figure><img data-ba-thumb="${esc(item.after_url)}" alt="Depois — ${esc(item.title)}" /><figcaption>Depois</figcaption></figure>
+              ${item.video_url ? `<figure><video data-ba-video="${esc(item.video_url)}" controls playsinline preload="metadata" aria-label="Vídeo — ${esc(item.title)}"></video><figcaption>Vídeo</figcaption></figure>` : ''}
             </div>
             <div class="ba-admin-main">
               <b>${esc(item.title)}</b>
@@ -3202,6 +3217,14 @@ body.has-whatsapp-float {
               <button class="btn btn-danger btn-sm" data-ba-delete="${item.id}" data-title="${esc(item.title)}">Excluir</button>
             </div>
           </div>`).join('');
+        $$('[data-ba-video]', box).forEach(async (video) => {
+          try {
+            const blob = await apiBlob(video.dataset.baVideo);
+            const url = URL.createObjectURL(blob);
+            state.baThumbUrls.push(url);
+            video.src = url;
+          } catch { video.removeAttribute('controls'); }
+        });
         $$('[data-ba-thumb]', box).forEach(async (img) => {
           try {
             const blob = await apiBlob(img.dataset.baThumb);
@@ -3225,7 +3248,7 @@ body.has-whatsapp-float {
           }
         }));
         $$('[data-ba-delete]', box).forEach((btn) => btn.addEventListener('click', async () => {
-          if (!confirm(`Excluir o antes e depois de “${btn.dataset.title}”? As fotos serão apagadas e não dá para desfazer.`)) return;
+          if (!confirm(`Excluir o antes e depois de “${btn.dataset.title}”? As fotos e o vídeo serão apagados e não dá para desfazer.`)) return;
           btn.disabled = true;
           try {
             await api(`/api/admin/transformations/${btn.dataset.baDelete}/delete`, {
@@ -3250,6 +3273,7 @@ body.has-whatsapp-float {
       const title = $('ba-title').value.trim();
       const before = $('ba-before').files[0];
       const after = $('ba-after').files[0];
+      const video = $('ba-video').files[0];
       if (title.length < 2) return toast('Informe o nome do cliente ou um título.', 'error');
       if (!$('ba-consent').checked) {
         return toast('Marque “Cliente autorizou publicar” para cadastrar.', 'error');
@@ -3271,6 +3295,7 @@ body.has-whatsapp-float {
       fd.append('published', $('ba-published').value);
       fd.append('foto_antes', before);
       fd.append('foto_depois', after);
+      if (video) fd.append('video', video);
       const btn = $('btn-admin-ba');
       btn.disabled = true;
       try {
