@@ -1,20 +1,46 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MM Team — Criar senha</title>
-<style>body{margin:0;font-family:Arial,sans-serif;background:#0b0b0d;color:#f5f5f5;display:grid;place-items:center;min-height:100vh}.card{width:min(92vw,420px);background:#17171c;border:1px solid #d4af37;border-radius:18px;padding:28px}h1{color:#d4af37}input,button{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;margin:8px 0;font-size:16px}input{background:#0b0b0d;color:#fff;border:1px solid #555}button{background:#d4af37;border:0;font-weight:bold;cursor:pointer}#msg{color:#ccc}</style></head>
-<body><div class="card"><h1>MM Team</h1><p>Crie sua senha para entrar no app.</p>
-<input id="pass" type="password" placeholder="Nova senha (mínimo 6 caracteres)">
-<input id="pass2" type="password" placeholder="Repita a senha">
+<style>body{margin:0;font-family:Arial,sans-serif;background:#0b0b0d;color:#f5f5f5;display:grid;place-items:center;min-height:100vh}.card{width:min(92vw,420px);background:#17171c;border:1px solid #d4af37;border-radius:18px;padding:28px}h1{color:#d4af37}input,button{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;margin:8px 0;font-size:16px}input{background:#0b0b0d;color:#fff;border:1px solid #555}input[readonly]{color:#d4af37}button{background:#d4af37;border:0;font-weight:bold;cursor:pointer}#msg{color:#ccc;line-height:1.5}</style></head>
+<body><div class="card"><h1>MM Team</h1><p id="intro">Crie sua senha para entrar no app.</p>
+<input id="email" type="email" placeholder="Seu e-mail (o mesmo da avaliação)" autocomplete="email">
+<input id="pass" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
+<input id="pass2" type="password" placeholder="Repita a senha" autocomplete="new-password">
 <button id="btn">Salvar senha</button><p id="msg"></p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const supabaseClient = supabase.createClient('https://uktqmbghbvxylodzffts.supabase.co','sb_publishable__-Up03LaeH50lemgyx_DRw_O9tvYml7');
 const msg=document.getElementById('msg');
+const emailInput=document.getElementById('email');
+const params=new URLSearchParams(location.search);
+const inviteEmail=(params.get('email')||'').trim().toLowerCase();
+const inviteCode=(params.get('invite')||'').trim();
+let inviteSession=false;
 (async()=>{ const hash=new URLSearchParams(location.hash.slice(1)); const at=hash.get('access_token'), rt=hash.get('refresh_token');
- if(at&&rt){ const {error}=await supabaseClient.auth.setSession({access_token:at,refresh_token:rt}); msg.textContent=error?('Erro: '+error.message):'Convite reconhecido. Agora crie sua senha.'; }
- else { const {data}=await supabaseClient.auth.getSession(); msg.textContent=data.session?'Sessão ativa. Crie sua senha.':'Abra esta página pelo link do convite no e-mail.'; } })();
+ if(at&&rt){ const {data,error}=await supabaseClient.auth.setSession({access_token:at,refresh_token:rt});
+   if(!error&&data.session){ inviteSession=true; emailInput.value=data.session.user.email||''; emailInput.readOnly=true; }
+   msg.textContent=error?('Erro: '+error.message):'Convite reconhecido. Agora crie sua senha.'; return; }
+ if(inviteEmail){ emailInput.value=inviteEmail; emailInput.readOnly=true;
+   document.getElementById('intro').textContent='Crie sua senha com o e-mail da sua avaliação para entrar no app MM Team.';
+   msg.textContent='Use o e-mail '+inviteEmail+' — é com ele que você vai entrar no app.'; return; }
+ const {data}=await supabaseClient.auth.getSession();
+ if(data.session){ inviteSession=true; emailInput.value=data.session.user.email||''; emailInput.readOnly=true; msg.textContent='Sessão ativa. Crie sua senha.'; }
+ else msg.textContent='Abra esta página pelo link de convite que o treinador enviou.'; })();
 document.getElementById('btn').onclick=async()=>{ const p=document.getElementById('pass').value, p2=document.getElementById('pass2').value;
+ const email=emailInput.value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Confira o e-mail: precisa ser o mesmo da sua avaliação.';return;}
  if(p.length<6){msg.textContent='Senha precisa de pelo menos 6 caracteres.';return;}
  if(p!==p2){msg.textContent='As senhas não conferem.';return;}
- const {error}=await supabaseClient.auth.updateUser({password:p});
- msg.textContent=error?('Erro: '+error.message):'Senha criada! Agora abra o app MM Team e entre com seu e-mail e essa senha.'; };
+ msg.textContent='Salvando…';
+ if(inviteSession){ const {error}=await supabaseClient.auth.updateUser({password:p});
+   if(error){msg.textContent='Erro: '+error.message;return;}
+   await supabaseClient.rpc('claim_student_profile',{p_invite_code:inviteCode||null});
+   msg.textContent='Senha criada! Agora abra o app MM Team e entre com seu e-mail e essa senha.'; return; }
+ // Aluno convidado: cria a conta com o e-mail da avaliação + senha escolhida.
+ const {data,error}=await supabaseClient.auth.signUp({email,password:p});
+ if(error){ msg.textContent=/already registered|already exists/i.test(error.message)
+   ? 'Esse e-mail já tem senha criada. Abra o app e entre com ele, ou use "Esqueci minha senha".'
+   : 'Erro: '+error.message; return; }
+ if(data.session){ await supabaseClient.rpc('claim_student_profile',{p_invite_code:inviteCode||null});
+   msg.textContent='Senha criada! Agora abra o app MM Team e entre com '+email+' e a senha que você acabou de criar.'; }
+ else msg.textContent='Quase lá! Enviamos um e-mail de confirmação para '+email+'. Confirme e depois entre no app com esse e-mail e sua senha.'; };
 </script></body></html>
