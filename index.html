@@ -1414,6 +1414,43 @@ body.has-whatsapp-float {
       border-radius: var(--radius); padding: 18px; }
     .admin-pix-pending h3 { margin: 0 0 4px; }
     @media (max-width: 760px) { .pix-grid { grid-template-columns: 1fr; } .pix-copy-row { flex-direction: column; } }
+    /* ---------- Antes e depois ---------- */
+    .ba-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin: 22px 0; }
+    .ba-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .ba-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border-soft); }
+    .ba-photo { position: relative; margin: 0; aspect-ratio: 3 / 4; background: var(--card-2); overflow: hidden; }
+    .ba-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ba-photo figcaption { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px;
+      background: rgba(10,10,12,.78); border: 1px solid rgba(212,175,55,.45); color: var(--gold-light);
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .ba-body { padding: 18px; }
+    .ba-body h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 8px; }
+    .ba-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ba-chip { font-size: 13px; color: var(--gold-light); background: rgba(212,175,55,.09);
+      border: 1px solid rgba(212,175,55,.35); border-radius: 999px; padding: 3px 11px; }
+    .ba-chip.period { color: var(--muted); background: var(--card-2); border-color: var(--border); }
+    .ba-empty { text-align: center; background: linear-gradient(180deg, rgba(212,175,55,.07), rgba(212,175,55,.02));
+      border: 1px dashed rgba(212,175,55,.45); border-radius: var(--radius); padding: 44px 24px; margin: 22px 0; }
+    .ba-empty h2 { font-family: var(--font-display); font-size: 26px; margin-bottom: 10px; }
+    .ba-empty p { color: var(--muted); max-width: 52ch; margin: 0 auto 20px; }
+    .ba-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .ba-disclaimer { color: var(--muted-2); font-size: 13px; text-align: center; max-width: 72ch; margin: 8px auto 36px; }
+    .ba-admin-list { display: grid; gap: 14px; margin-top: 18px; }
+    .ba-admin-item { display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .ba-thumbs { display: flex; gap: 6px; }
+    .ba-thumbs figure { position: relative; margin: 0; width: 74px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--card-2); }
+    .ba-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ba-thumbs figcaption { position: absolute; left: 5px; top: 5px; padding: 1px 7px; border-radius: 999px;
+      background: rgba(10,10,12,.78); color: var(--gold-light); font-size: 9px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; }
+    .ba-admin-main { flex: 1; min-width: 200px; }
+    .ba-admin-main b { display: block; font-size: 16px; }
+    .ba-check { display: flex; gap: 10px; align-items: flex-start; background: var(--card-2);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; margin: 6px 0 14px; }
+    .ba-check input { margin-top: 4px; accent-color: var(--gold); width: 18px; height: 18px; flex: 0 0 auto; }
+    .ba-check small { color: var(--muted); display: block; }
+
   </style>
 </head>
 <body>
@@ -1426,6 +1463,7 @@ body.has-whatsapp-float {
       <nav class="main-nav" aria-label="Navegação principal">
         <button type="button" data-nav="home">Início</button>
         <button type="button" data-nav="booking">Agendar</button>
+        <button type="button" data-nav="before-after">Antes e depois</button>
         <button type="button" data-nav="online-area">Consultoria online</button>
         <button type="button" data-nav="my">Meus agendamentos</button>
         <button type="button" data-nav="admin">Área do treinador</button>
@@ -1591,6 +1629,20 @@ body.has-whatsapp-float {
       </div></div>
     </section>
 
+    <!-- ===================== ANTES E DEPOIS ===================== -->
+    <section class="view" id="view-before-after">
+      <div class="container">
+        <div class="page-head">
+          <h1 class="section-title">Antes e <span class="gold">depois</span></h1>
+          <p class="section-sub">Resultados reais de clientes MM Team, com avaliação, treino e acompanhamento do Treinador Marcos Menezes.</p>
+        </div>
+        <div id="before-after-list" aria-live="polite">
+          <div class="empty-state">Carregando resultados…</div>
+        </div>
+        <p class="ba-disclaimer">Resultados variam de pessoa para pessoa e dependem de treino, alimentação, rotina e constância. As fotos são publicadas somente com autorização do cliente.</p>
+      </div>
+    </section>
+
     <!-- ===================== MEUS AGENDAMENTOS + ONLINE ===================== -->
     <section class="view" id="view-my">
       <div class="container">
@@ -1635,7 +1687,7 @@ body.has-whatsapp-float {
       <div class="container">
         <div class="page-head">
           <h1 class="section-title">Painel do <span class="gold">treinador</span></h1>
-          <p class="section-sub">Agenda, histórico, bloqueios, avaliações online e notificações.</p>
+          <p class="section-sub">Agenda, histórico, bloqueios, avaliações online, antes e depois e notificações.</p>
           <div id="admin-demo-banner"></div>
         </div>
 
@@ -1665,6 +1717,7 @@ body.has-whatsapp-float {
             <button class="btn btn-outline btn-sm" data-admin-tab="agenda">Agenda</button>
             <button class="btn btn-outline btn-sm" data-admin-tab="history">Histórico</button>
             <button class="btn btn-outline btn-sm" data-admin-tab="online">Avaliações online</button>
+            <button class="btn btn-outline btn-sm" data-admin-tab="before-after">Antes e depois</button>
             <button class="btn btn-outline btn-sm" data-admin-tab="notifications">Notificações</button>
             <button class="btn btn-outline btn-sm" id="btn-admin-password">Alterar senha</button>
             <button class="btn btn-danger btn-sm" id="btn-admin-logout">Sair</button>
@@ -1716,6 +1769,34 @@ body.has-whatsapp-float {
             <div id="admin-online" class="admin-grid"></div>
           </div>
 
+          <div id="admin-tab-before-after" class="hidden">
+            <form id="admin-ba-form" class="booking-card" style="margin-bottom:18px">
+              <h3>Cadastrar antes e depois</h3>
+              <p class="muted">Só publique fotos de clientes que autorizaram. Sem autorização marcada, o cadastro não é aceito.</p>
+              <div class="manual-grid">
+                <div class="form-field"><label for="ba-title">Nome do cliente ou título *</label><input id="ba-title" placeholder="Ex.: Maria S." required /></div>
+                <div class="form-field"><label for="ba-result">Resultado</label><input id="ba-result" placeholder="Ex.: -8 kg" /></div>
+                <div class="form-field"><label for="ba-period">Período</label><input id="ba-period" placeholder="Ex.: 90 dias" /></div>
+                <div class="form-field"><label for="ba-published">Visibilidade *</label>
+                  <select id="ba-published" required>
+                    <option value="true" selected>Publicar agora</option>
+                    <option value="false">Deixar oculto</option>
+                  </select>
+                </div>
+                <div class="form-field photo-input"><label for="ba-before">Foto antes * (JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-before" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
+                <div class="form-field photo-input"><label for="ba-after">Foto depois * (JPG, PNG ou WEBP, até 8 MB)</label><input id="ba-after" type="file" accept="image/jpeg,image/png,image/webp" required /></div>
+              </div>
+              <label class="ba-check" for="ba-consent">
+                <input id="ba-consent" type="checkbox" required />
+                <span><b>Cliente autorizou publicar</b>
+                <small>Confirmo que o cliente autorizou a publicação das fotos de antes e depois neste site.</small></span>
+              </label>
+              <button class="btn btn-gold" id="btn-admin-ba" type="submit">Salvar antes e depois</button>
+            </form>
+            <div class="toolbar"><button class="btn btn-gold btn-sm" id="admin-ba-refresh">Atualizar lista</button></div>
+            <div id="admin-ba-list" class="ba-admin-list"></div>
+          </div>
+
           <div id="admin-tab-notifications" class="hidden">
             <div class="toolbar"><button class="btn btn-gold btn-sm" id="admin-notifications-refresh">Atualizar notificações</button></div>
             <div id="admin-notifications" class="admin-grid"></div>
@@ -1742,7 +1823,7 @@ body.has-whatsapp-float {
     const state = {
       config: null, window: null, month: null, calendar: null,
       selectedDate: null, selectedTime: null,
-      adminDate: null, adminMode: 'day', timers: [],
+      adminDate: null, adminMode: 'day', timers: [], baThumbUrls: [],
     };
 
     const apiBase = () => String(window.MM_CONFIG?.API_BASE_URL || '').trim().replace(/\/$/, '');
@@ -2004,6 +2085,7 @@ body.has-whatsapp-float {
         setTimeout(() => $('agendar').scrollIntoView({ behavior: 'smooth' }), 50);
         return;
       }
+      if (path === 'antes-e-depois') { showView('before-after'); await loadBeforeAfter(); return; }
       if (path === 'meus-agendamentos') { showView('my'); return; }
       if (path === 'online') { showView('online-area'); return; }
       if (path === 'retorno') { showView('return'); await renderReturn(params); return; }
@@ -2013,7 +2095,7 @@ body.has-whatsapp-float {
     }
 
     $$('[data-nav]').forEach((btn) => btn.addEventListener('click', () => {
-      const map = { home: '#/', booking: '#/agendar', 'online-area': '#/online', my: '#/meus-agendamentos', admin: '#/admin' };
+      const map = { home: '#/', booking: '#/agendar', 'before-after': '#/antes-e-depois', 'online-area': '#/online', my: '#/meus-agendamentos', admin: '#/admin' };
       window.location.hash = map[btn.dataset.nav];
     }));
     $$('[data-go-booking]').forEach((btn) => btn.addEventListener('click', () => {
@@ -2572,12 +2654,13 @@ body.has-whatsapp-float {
     });
 
     $$('[data-admin-tab]').forEach((btn) => btn.addEventListener('click', () => {
-      ['agenda', 'history', 'online', 'notifications'].forEach((tab) => {
+      ['agenda', 'history', 'online', 'before-after', 'notifications'].forEach((tab) => {
         $(`admin-tab-${tab}`).classList.toggle('hidden', tab !== btn.dataset.adminTab);
       });
       if (btn.dataset.adminTab === 'agenda') loadAdminAgenda();
       if (btn.dataset.adminTab === 'history') loadAdminHistory();
       if (btn.dataset.adminTab === 'online') loadAdminOnline();
+      if (btn.dataset.adminTab === 'before-after') loadAdminBeforeAfter();
       if (btn.dataset.adminTab === 'notifications') loadAdminNotifications();
     }));
 
@@ -3034,6 +3117,176 @@ body.has-whatsapp-float {
       }
     }
     $('admin-notifications-refresh').addEventListener('click', loadAdminNotifications);
+
+    // ---------- Antes e depois (público) ----------
+    function beforeAfterEmpty(message) {
+      return `<div class="ba-empty">
+        <h2>Sua evolução pode ser a <span class="gold">próxima</span></h2>
+        <p>${esc(message || 'Em breve, resultados reais de clientes MM Team por aqui. Comece pela avaliação física completa e acompanhe sua evolução com o Treinador Marcos Menezes.')}</p>
+        <div class="ba-actions">
+          <a class="btn btn-gold" href="#/agendar">Agendar avaliação presencial</a>
+          <a class="btn btn-outline" href="#/avaliacao-online">Consultoria online · R$ 90</a>
+        </div>
+      </div>`;
+    }
+
+    async function loadBeforeAfter() {
+      const box = $('before-after-list');
+      box.innerHTML = '<div class="empty-state">Carregando resultados…</div>';
+      try {
+        const data = await api('/api/transformations');
+        const items = data.items || [];
+        if (!items.length) {
+          box.innerHTML = beforeAfterEmpty();
+          return;
+        }
+        box.innerHTML = `<div class="ba-grid">${items.map((item) => `
+          <article class="ba-card">
+            <div class="ba-photos">
+              <figure class="ba-photo">
+                <img src="${esc(apiUrl(item.before_url))}" alt="Antes — ${esc(item.title)}" loading="lazy" />
+                <figcaption>Antes</figcaption>
+              </figure>
+              <figure class="ba-photo">
+                <img src="${esc(apiUrl(item.after_url))}" alt="Depois — ${esc(item.title)}" loading="lazy" />
+                <figcaption>Depois</figcaption>
+              </figure>
+            </div>
+            <div class="ba-body">
+              <h3>${esc(item.title)}</h3>
+              ${(item.result || item.period) ? `<div class="ba-meta">
+                ${item.result ? `<span class="ba-chip">🏆 ${esc(item.result)}</span>` : ''}
+                ${item.period ? `<span class="ba-chip period">⏱️ ${esc(item.period)}</span>` : ''}
+              </div>` : ''}
+            </div>
+          </article>`).join('')}</div>
+          <div class="ba-empty">
+            <h2>Quer começar a sua <span class="gold">evolução</span>?</h2>
+            <p>Agende sua avaliação física completa, presencial ou online, e acompanhe seu antes e depois com o Treinador Marcos Menezes.</p>
+            <div class="ba-actions">
+              <a class="btn btn-gold" href="#/agendar">Agendar avaliação presencial</a>
+              <a class="btn btn-outline" href="#/avaliacao-online">Consultoria online · R$ 90</a>
+            </div>
+          </div>`;
+      } catch (err) {
+        box.innerHTML = beforeAfterEmpty('Não foi possível carregar os resultados agora. Você já pode agendar sua avaliação e começar sua evolução.');
+      }
+    }
+
+    // ---------- Antes e depois (painel) ----------
+    async function loadAdminBeforeAfter() {
+      const box = $('admin-ba-list');
+      box.innerHTML = '<div class="empty-state">Carregando antes e depois…</div>';
+      state.baThumbUrls.forEach((url) => URL.revokeObjectURL(url));
+      state.baThumbUrls = [];
+      try {
+        const data = await api('/api/admin/transformations');
+        const items = data.items || [];
+        if (!items.length) {
+          box.innerHTML = '<div class="empty-state">Nenhum antes e depois cadastrado ainda. Cadastre o primeiro no formulário acima.</div>';
+          return;
+        }
+        box.innerHTML = items.map((item) => `
+          <div class="ba-admin-item">
+            <div class="ba-thumbs">
+              <figure><img data-ba-thumb="${esc(item.before_url)}" alt="Antes — ${esc(item.title)}" /><figcaption>Antes</figcaption></figure>
+              <figure><img data-ba-thumb="${esc(item.after_url)}" alt="Depois — ${esc(item.title)}" /><figcaption>Depois</figcaption></figure>
+            </div>
+            <div class="ba-admin-main">
+              <b>${esc(item.title)}</b>
+              <span class="muted">${[item.result, item.period].filter(Boolean).map(esc).join(' · ') || 'Sem resultado/período informados'}</span><br />
+              <span class="badge ${item.published ? 'b-paid' : 'b-fechado'}">${item.published ? 'Publicado no site' : 'Oculto'}</span>
+            </div>
+            <div class="cell-actions">
+              <button class="btn btn-outline btn-sm" data-ba-published="${item.id}" data-next="${item.published ? 'false' : 'true'}">${item.published ? 'Ocultar' : 'Publicar'}</button>
+              <button class="btn btn-danger btn-sm" data-ba-delete="${item.id}" data-title="${esc(item.title)}">Excluir</button>
+            </div>
+          </div>`).join('');
+        $$('[data-ba-thumb]', box).forEach(async (img) => {
+          try {
+            const blob = await apiBlob(img.dataset.baThumb);
+            const url = URL.createObjectURL(blob);
+            state.baThumbUrls.push(url);
+            img.src = url;
+          } catch { img.alt = 'Foto indisponível'; }
+        });
+        $$('[data-ba-published]', box).forEach((btn) => btn.addEventListener('click', async () => {
+          const next = btn.dataset.next === 'true';
+          btn.disabled = true;
+          try {
+            await api(`/api/admin/transformations/${btn.dataset.baPublished}/published`, {
+              method: 'POST', body: { published: next },
+            });
+            toast(next ? 'Antes e depois publicado no site.' : 'Antes e depois oculto do site.', 'success');
+            loadAdminBeforeAfter();
+          } catch (err) {
+            toast(err.message, 'error');
+            btn.disabled = false;
+          }
+        }));
+        $$('[data-ba-delete]', box).forEach((btn) => btn.addEventListener('click', async () => {
+          if (!confirm(`Excluir o antes e depois de “${btn.dataset.title}”? As fotos serão apagadas e não dá para desfazer.`)) return;
+          btn.disabled = true;
+          try {
+            await api(`/api/admin/transformations/${btn.dataset.baDelete}/delete`, {
+              method: 'POST', body: {},
+            });
+            toast('Antes e depois excluído.', 'success');
+            loadAdminBeforeAfter();
+          } catch (err) {
+            toast(err.message, 'error');
+            btn.disabled = false;
+          }
+        }));
+      } catch (err) {
+        if (err.status === 401) { setAdminToken(''); showAdminAuth(false); }
+        box.innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      }
+    }
+    $('admin-ba-refresh').addEventListener('click', loadAdminBeforeAfter);
+
+    $('admin-ba-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = $('ba-title').value.trim();
+      const before = $('ba-before').files[0];
+      const after = $('ba-after').files[0];
+      if (title.length < 2) return toast('Informe o nome do cliente ou um título.', 'error');
+      if (!$('ba-consent').checked) {
+        return toast('Marque “Cliente autorizou publicar” para cadastrar.', 'error');
+      }
+      if (!before || !after) return toast('Envie as duas fotos: antes e depois.', 'error');
+      for (const [label, file] of [['antes', before], ['depois', after]]) {
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          return toast(`Foto ${label}: envie JPG, PNG ou WEBP.`, 'error');
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          return toast(`Foto ${label}: deve ter no máximo 8 MB.`, 'error');
+        }
+      }
+      const fd = new FormData();
+      fd.append('title', title);
+      fd.append('result', $('ba-result').value.trim());
+      fd.append('period', $('ba-period').value.trim());
+      fd.append('consent', 'true');
+      fd.append('published', $('ba-published').value);
+      fd.append('foto_antes', before);
+      fd.append('foto_depois', after);
+      const btn = $('btn-admin-ba');
+      btn.disabled = true;
+      try {
+        const data = await api('/api/admin/transformations', { method: 'POST', body: fd });
+        toast(data.item?.published
+          ? 'Antes e depois cadastrado e publicado no site.'
+          : 'Antes e depois cadastrado e oculto. Publique quando quiser.', 'success');
+        e.target.reset();
+        $('ba-published').value = 'true';
+        loadAdminBeforeAfter();
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     // ---------- Inicialização ----------
     async function init() {
