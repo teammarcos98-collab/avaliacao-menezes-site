@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MM Team — Criar senha</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#0b0b0d;color:#f5f5f5;display:grid;place-items:center;min-height:100vh}.card{width:min(92vw,420px);background:#17171c;border:1px solid #d4af37;border-radius:18px;padding:28px}h1{color:#d4af37}input,button{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;margin:8px 0;font-size:16px}input{background:#0b0b0d;color:#fff;border:1px solid #555}button{background:#d4af37;border:0;font-weight:bold;cursor:pointer}#msg{color:#ccc}</style></head>
+<body><div class="card"><h1>MM Team</h1><p>Crie sua senha para entrar no app.</p>
+<input id="pass" type="password" placeholder="Nova senha (mínimo 6 caracteres)">
+<input id="pass2" type="password" placeholder="Repita a senha">
+<button id="btn">Salvar senha</button><p id="msg"></p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient('https://uktqmbghbvxylodzffts.supabase.co','sb_publishable__-Up03LaeH50lemgyx_DRw_O9tvYml7');
+const msg=document.getElementById('msg');
+(async()=>{ const hash=new URLSearchParams(location.hash.slice(1)); const at=hash.get('access_token'), rt=hash.get('refresh_token');
+ if(at&&rt){ const {error}=await supabaseClient.auth.setSession({access_token:at,refresh_token:rt}); msg.textContent=error?('Erro: '+error.message):'Convite reconhecido. Agora crie sua senha.'; }
+ else { const {data}=await supabaseClient.auth.getSession(); msg.textContent=data.session?'Sessão ativa. Crie sua senha.':'Abra esta página pelo link do convite no e-mail.'; } })();
+document.getElementById('btn').onclick=async()=>{ const p=document.getElementById('pass').value, p2=document.getElementById('pass2').value;
+ if(p.length<6){msg.textContent='Senha precisa de pelo menos 6 caracteres.';return;}
+ if(p!==p2){msg.textContent='As senhas não conferem.';return;}
+ const {error}=await supabaseClient.auth.updateUser({password:p});
+ msg.textContent=error?('Erro: '+error.message):'Senha criada! Agora abra o app MM Team e entre com seu e-mail e essa senha.'; };
+</script></body></html>
