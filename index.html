@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MM Team Treinador — Agendamento de Avaliação Física</title>
   <meta name="description" content="Agende sua avaliação física completa com o Treinador Marcos Menezes (MM Team). Presencial em Santo Antônio/RN ou consultoria online." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d4af37'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='28' font-weight='bold' text-anchor='middle' fill='%230a0a0c'%3EMM%3C/text%3E%3C/svg%3E" />
   <!--
     MM Team — HTML único para GitHub Pages (branch main, pasta root).
@@ -1717,6 +1722,12 @@ body.has-whatsapp-float {
 
         <div id="admin-dashboard" class="hidden">
           <div id="admin-finance" class="finance-grid" aria-live="polite"></div>
+          <section class="booking-card" style="margin:18px 0" aria-live="polite">
+            <h3 style="margin:0 0 4px">🔔 Avisos push neste aparelho</h3>
+            <p style="margin:0 0 12px">Receba notificação neste celular/computador quando alguém agendar, mandar comprovante Pix ou pedir consultoria online, mesmo com o site fechado.</p>
+            <button class="btn btn-gold btn-sm" id="btn-admin-push" type="button">Ativar avisos push neste aparelho</button>
+            <span id="admin-push-status" style="margin-left:10px"></span>
+          </section>
           <section id="admin-pix-pending" class="admin-pix-pending" aria-live="polite">
             <h3>⚡ Pix Nubank aguardando confirmação</h3>
             <p class="muted">Carregando comprovantes…</p>
@@ -2600,6 +2611,7 @@ body.has-whatsapp-float {
         $('manual-date').max = `${lastMonth}-${String(lastDay).padStart(2, '0')}`;
       }
       loadAdminFinance();
+      refreshPushStatus();
       loadAdminPixPending();
       loadManualSlots();
       const monthSelect = $('admin-history-month');
@@ -2655,6 +2667,72 @@ body.has-whatsapp-float {
     });
     $('admin-password').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') $('btn-admin-login').click();
+    });
+
+    // ---------- Avisos push (Web Push) do painel ----------
+    const urlBase64ToUint8Array = (base64String) => {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(base64);
+      return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+    };
+
+    async function refreshPushStatus() {
+      const el = $('admin-push-status');
+      const btn = $('btn-admin-push');
+      if (!el || !btn) return;
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        el.textContent = 'Este navegador não suporta avisos push. No iPhone, adicione o site à tela de início e abra por lá.';
+        btn.disabled = true;
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        el.textContent = 'Notificações bloqueadas neste navegador. Libere nas configurações do site e tente de novo.';
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.getRegistration('./');
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        el.textContent = sub ? '✅ Avisos ativos neste aparelho.' : '';
+        btn.textContent = sub ? 'Reativar avisos push neste aparelho' : 'Ativar avisos push neste aparelho';
+      } catch { el.textContent = ''; }
+    }
+
+    $('btn-admin-push').addEventListener('click', async () => {
+      const btn = $('btn-admin-push');
+      const el = $('admin-push-status');
+      btn.disabled = true;
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+          throw new Error('Este navegador não suporta avisos push. No iPhone, adicione o site à tela de início e abra por lá.');
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          throw new Error('Permissão de notificação não concedida. Libere as notificações deste site e tente de novo.');
+        }
+        const config = await api('/api/admin/push/config');
+        if (!config.configured || !config.publicKey) {
+          throw new Error('Push ainda não configurado no servidor.');
+        }
+        const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(config.publicKey),
+          });
+        }
+        await api('/api/admin/push/subscribe', { method: 'POST', body: sub.toJSON() });
+        el.textContent = '✅ Avisos ativos neste aparelho.';
+        btn.textContent = 'Reativar avisos push neste aparelho';
+        toast('Avisos push ativados neste aparelho!', 'success');
+      } catch (err) {
+        el.textContent = err.message || 'Não foi possível ativar os avisos.';
+        toast(el.textContent, 'error');
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     $('btn-admin-logout').addEventListener('click', async () => {
