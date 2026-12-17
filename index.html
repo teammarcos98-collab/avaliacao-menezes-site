@@ -1560,12 +1560,14 @@ body.has-whatsapp-float {
                 <div class="summary-row"><span>Sinal agora</span><b>R$ 40,00</b></div>
                 <div class="summary-row"><span>No dia</span><b>R$ 50,00</b></div>
                 <div class="summary-row total"><span>Total</span><b>R$ 90,00</b></div>
-                <div class="summary-note">💡 <b>R$ 40 agora</b> + <b>R$ 50 no dia</b>. Pix Nubank segura a vaga por <b id="pix-pending-minutes">2 horas</b> para pagar e enviar o comprovante; cartão segura por <b id="pending-minutes">15 minutos</b>.</div>
+                <div class="summary-note">💡 <b>R$ 40 agora</b> + <b>R$ 50 no dia</b>. Pix automático InfinitePay e cartão seguram a vaga por <b id="pending-minutes">15 minutos</b>; Pix Nubank manual (alternativa) segura por <b id="pix-pending-minutes">2 horas</b> para pagar e enviar o comprovante.</div>
                 <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento do sinal">
-                  <label class="payment-option"><input type="radio" name="booking-payment" value="pix_nubank" checked>
-                    <span><b>⚡ Pix Nubank manual · R$ 40,00</b><small>Chave sueninhaa.marinho@gmail.com. QR Code e copia e cola na próxima tela. Envie o comprovante pelo site ou WhatsApp; o treinador confirma manualmente.</small></span></label>
+                  <label class="payment-option"><input type="radio" name="booking-payment" value="pix_infinitepay" checked>
+                    <span><b>⚡ Pix automático InfinitePay · R$ 40,00</b><small>Cai na conta $tropasm e confirma sozinho, sem comprovante. Você paga no checkout seguro da InfinitePay escolhendo Pix.</small></span></label>
+                  <label class="payment-option"><input type="radio" name="booking-payment" value="pix_nubank">
+                    <span><b>Pix Nubank manual (alternativa) · R$ 40,00</b><small>QR Code e copia e cola na próxima tela. Envie o comprovante pelo site ou WhatsApp; o treinador confirma manualmente.</small></span></label>
                   <label class="payment-option"><input type="radio" name="booking-payment" value="cartao">
-                    <span><b>💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay só para cartão, com taxas repassadas. Para Pix, use a opção Nubank acima.</small></span></label>
+                    <span><b>💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay com taxas repassadas ao cliente.</small></span></label>
                 </div>
                 <button id="btn-submit" class="btn btn-gold btn-block" disabled>🔒 Reservar e pagar o sinal</button>
               </div>
@@ -1610,10 +1612,12 @@ body.has-whatsapp-float {
                 <div class="summary-row total"><span>Total no site</span><b>R$ 90,00</b></div>
                 <div class="summary-note">💻 <b>R$ 90 integral</b>. Sem sinal e sem horário presencial.</div>
                 <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento da consultoria online">
-                  <label class="payment-option"><input type="radio" name="online-payment" value="pix_nubank" checked>
-                    <span><b>⚡ Pix Nubank manual · R$ 90,00</b><small>Chave sueninhaa.marinho@gmail.com. QR Code e copia e cola na próxima tela. Envie o comprovante pelo site ou WhatsApp; o treinador confirma manualmente.</small></span></label>
+                  <label class="payment-option"><input type="radio" name="online-payment" value="pix_infinitepay" checked>
+                    <span><b>⚡ Pix automático InfinitePay · R$ 90,00</b><small>Cai na conta $tropasm e confirma sozinho, sem comprovante. Você paga no checkout seguro da InfinitePay escolhendo Pix.</small></span></label>
+                  <label class="payment-option"><input type="radio" name="online-payment" value="pix_nubank">
+                    <span><b>Pix Nubank manual (alternativa) · R$ 90,00</b><small>QR Code e copia e cola na próxima tela. Envie o comprovante pelo site ou WhatsApp; o treinador confirma manualmente.</small></span></label>
                   <label class="payment-option"><input type="radio" name="online-payment" value="cartao">
-                    <span><b>💳 Cartão InfinitePay · R$ 90,00 + taxas</b><small>Checkout InfinitePay só para cartão, com taxas repassadas. Para Pix, use a opção Nubank acima.</small></span></label>
+                    <span><b>💳 Cartão InfinitePay · R$ 90,00 + taxas</b><small>Checkout InfinitePay com taxas repassadas ao cliente.</small></span></label>
                 </div>
                 <button id="btn-online-submit" class="btn btn-gold btn-block">📤 Enviar e pagar R$ 90,00</button>
               </div>
@@ -1626,8 +1630,8 @@ body.has-whatsapp-float {
         <h2 class="section-title">Como <span class="gold">funciona</span></h2>
         <div class="cards-4">
           <div class="info-card"><h3>📅 1. Escolha</h3><p>Calendário com dias, horários e feriados atualizados.</p></div>
-          <div class="info-card"><h3>💰 2. Pague</h3><p>Pix Nubank com QR/comprovante ou cartão InfinitePay. Sinal presencial de R$ 40 ou online de R$ 90.</p></div>
-          <div class="info-card"><h3>✅ 3. Confirmação</h3><p>Cartão aprova automaticamente. Pix Nubank confirma após o treinador ver o comprovante.</p></div>
+          <div class="info-card"><h3>💰 2. Pague</h3><p>Pix automático InfinitePay, cartão InfinitePay ou Pix Nubank manual como alternativa. Sinal presencial de R$ 40 ou online de R$ 90.</p></div>
+          <div class="info-card"><h3>✅ 3. Confirmação</h3><p>Pix automático e cartão aprovam sozinhos. Só o Pix Nubank manual depende do comprovante.</p></div>
           <div class="info-card"><h3>⏰ 4. Acompanhamento</h3><p>Consulte pelo WhatsApp e receba o resultado online quando ficar pronto.</p></div>
         </div>
       </div></div>
@@ -2055,7 +2059,7 @@ body.has-whatsapp-float {
     }
 
     function paymentChoice(name) {
-      return document.querySelector(`input[name="${name}"]:checked`)?.value || 'pix_nubank';
+      return document.querySelector(`input[name="${name}"]:checked`)?.value || 'pix_infinitepay';
     }
 
     function toast(message, type = 'info') {
@@ -2297,7 +2301,7 @@ body.has-whatsapp-float {
     function bookingCard(b, whatsapp) {
       const isPix = b.payment_method === 'pix_nubank' || b.payment_provider === 'nubank';
       const actions = b.status === 'pending'
-        ? `${isPix ? '' : `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar no cartão</button>
+        ? `${isPix ? '' : `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar Pix/cartão</button>
            <button class="btn btn-outline btn-sm" data-pix-booking="${esc(b.order_nsu)}">Pagar Pix Nubank</button>`}
            <button class="btn btn-danger btn-sm" data-cancel-booking="${esc(b.order_nsu)}">Cancelar</button>`
         : ['paid', 'confirmed'].includes(b.status)
@@ -2336,7 +2340,7 @@ body.has-whatsapp-float {
           ${o.paid_at ? `<div class="bi-meta">✓ Aprovado em ${fmtDateTime(o.paid_at)}</div>` : ''}</div>
           <div><span class="badge">${statusLabel(o.status)}</span>
           ${['pending_payment', 'expired'].includes(o.status) && !(o.payment_method === 'pix_nubank' || o.payment_provider === 'nubank')
-            ? `<div style="margin-top:8px"><button class="btn btn-gold btn-sm" data-pay-online="${esc(o.order_nsu)}">Pagar no cartão</button>
+            ? `<div style="margin-top:8px"><button class="btn btn-gold btn-sm" data-pay-online="${esc(o.order_nsu)}">Pagar Pix/cartão</button>
                <button class="btn btn-outline btn-sm" data-pix-online="${esc(o.order_nsu)}">Pagar Pix Nubank</button></div>` : ''}</div>
         </div>${['pending_payment', 'expired'].includes(o.status) ? pixPanel(o, 'online', whatsapp) : ''}${photos}${result}</div>`;
     }
@@ -2535,10 +2539,10 @@ body.has-whatsapp-float {
             return;
           }
           $('return-body').innerHTML = `<div class="result-card"><div class="result-icon warn">⏳</div>
-            <h1>Pagamento no cartão ainda não identificado</h1>
-            <p>Estamos verificando automaticamente com a InfinitePay. No link de pagamento, pague só no cartão; para Pix, volte e escolha Pix Nubank.</p>
+            <h1>Pagamento ainda não identificado</h1>
+            <p>Estamos verificando automaticamente com a InfinitePay. Assim que a InfinitePay confirmar o Pix ou cartão, esta tela atualiza sozinha.</p>
             ${data.checkout_url
-              ? `<p><a class="btn btn-gold" href="${esc(checkoutUrl(data.checkout_url))}">Ir para o cartão InfinitePay</a></p>` : ''}
+              ? `<p><a class="btn btn-gold" href="${esc(checkoutUrl(data.checkout_url))}">Ir para o pagamento InfinitePay</a></p>` : ''}
             </div>`;
         } catch (err) {
           clearTimers();
@@ -2627,7 +2631,7 @@ body.has-whatsapp-float {
         const session = await api('/api/admin/session');
         $('admin-demo-banner').innerHTML = session.demoPayments || session.demoWhatsapp
           ? `<div class="demo-banner">🧪 <span><b>Modo demonstração:</b> ${[
-              session.demoPayments ? 'cartão simulado (Pix Nubank manual)' : '',
+              session.demoPayments ? 'pagamento simulado' : '',
               session.demoWhatsapp ? 'WhatsApp em modo registro' : '',
             ].filter(Boolean).join(' · ')}</span></div>`
           : '';
@@ -3429,13 +3433,13 @@ body.has-whatsapp-float {
         if ($('pix-pending-minutes')) $('pix-pending-minutes').textContent = cfg.pixPendingMinutes >= 60 ? `${cfg.pixPendingMinutes / 60} horas` : `${cfg.pixPendingMinutes} minutos`;
         if (cfg.demoPayments || cfg.demoWhatsapp) {
           $('demo-banner').innerHTML = `<div class="demo-banner">🧪 <span><b>Modo demonstração:</b> ${[
-            cfg.demoPayments ? 'cartão simulado (Pix Nubank manual)' : '',
+            cfg.demoPayments ? 'pagamento simulado' : '',
             cfg.demoWhatsapp ? 'WhatsApp em modo registro' : '',
           ].filter(Boolean).join(' · ')}</span></div>`;
         }
         $('footer-mode').innerHTML = cfg.demoPayments
           ? '<span class="badge b-pending">Modo demonstração</span>'
-          : '<span class="badge b-paid">Pix Nubank manual + cartão InfinitePay</span>';
+          : '<span class="badge b-paid">Pix automático InfinitePay + cartão</span>';
         await loadCalendar();
       } catch (err) {
         $('demo-banner').innerHTML = `<div class="demo-banner">⚠️ <span>${esc(err.message)}</span></div>`;
