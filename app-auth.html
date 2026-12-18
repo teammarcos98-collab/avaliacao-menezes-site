@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MM Team — Criar senha</title>
-<style>body{margin:0;font-family:Arial,sans-serif;background:#0b0b0d;color:#f5f5f5;display:grid;place-items:center;min-height:100vh}.card{width:min(92vw,420px);background:#17171c;border:1px solid #d4af37;border-radius:18px;padding:28px}h1{color:#d4af37}input,button{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;margin:8px 0;font-size:16px}input{background:#0b0b0d;color:#fff;border:1px solid #555}input[readonly]{color:#d4af37}button{background:#d4af37;border:0;font-weight:bold;cursor:pointer}#msg{color:#ccc;line-height:1.5}</style></head>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#0b0b0d;color:#f5f5f5;display:grid;place-items:center;min-height:100vh}.card{width:min(92vw,420px);background:#17171c;border:1px solid #d4af37;border-radius:18px;padding:28px}h1{color:#d4af37}input,button{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;margin:8px 0;font-size:16px}input{background:#0b0b0d;color:#fff;border:1px solid #555}input[readonly]{color:#d4af37}button{background:#d4af37;border:0;font-weight:bold;cursor:pointer}button:disabled{opacity:.6}#msg{color:#ccc;line-height:1.5}</style></head>
 <body><div class="card"><h1>MM Team</h1><p id="intro">Crie sua senha para entrar no app.</p>
 <input id="email" type="email" placeholder="Seu e-mail (o mesmo da avaliação)" autocomplete="email">
 <input id="pass" type="password" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
@@ -11,10 +11,54 @@
 const supabaseClient = supabase.createClient('https://uktqmbghbvxylodzffts.supabase.co','sb_publishable__-Up03LaeH50lemgyx_DRw_O9tvYml7');
 const msg=document.getElementById('msg');
 const emailInput=document.getElementById('email');
+const btn=document.getElementById('btn');
 const params=new URLSearchParams(location.search);
-const inviteEmail=(params.get('email')||'').trim().toLowerCase();
-const inviteCode=(params.get('invite')||'').trim();
+// Convite guardado neste aparelho: se a ligação falhar aqui, o app tenta de
+// novo no primeiro login com o mesmo código (segurança mantida: a RPC exige
+// código secreto + mesmo e-mail da ficha).
+const PENDING_KEY='mm-team:pending-invite';
+function readPending(){ try{ return JSON.parse(localStorage.getItem(PENDING_KEY)||'null'); }catch(e){ return null; } }
+function savePending(email,code){ try{ localStorage.setItem(PENDING_KEY,JSON.stringify({email:email,code:code})); }catch(e){} }
+function clearPending(){ try{ localStorage.removeItem(PENDING_KEY); }catch(e){} }
+const pending=readPending();
+const inviteEmail=((params.get('email')||(pending&&pending.email)||'')).trim().toLowerCase();
+const inviteCode=((params.get('invite')||(pending&&pending.code)||'')).trim().toUpperCase();
+if(inviteEmail&&inviteCode) savePending(inviteEmail,inviteCode);
 let inviteSession=false;
+
+// Liga a ficha e CONFERE o retorno: a RPC devolve o id da ficha ligada ou
+// null se não ligou (código/e-mail não conferem). Antes o retorno era
+// ignorado e a página dizia "Senha criada!" mesmo sem ligar a ficha.
+async function claimProfile(){
+  if(!inviteCode) return {ok:false,reason:'sem-codigo'};
+  let lastError=null;
+  for(let attempt=0;attempt<3;attempt++){
+    const {data,error}=await supabaseClient.rpc('claim_student_profile',{p_invite_code:inviteCode});
+    if(!error&&data){ clearPending(); return {ok:true}; }
+    lastError=error;
+    if(attempt<2) await new Promise(function(r){setTimeout(r,800*(attempt+1));});
+  }
+  return {ok:false,reason:lastError?'erro':'nao-ligou',error:lastError};
+}
+function claimFailMessage(result,email){
+  if(result.reason==='sem-codigo')
+    return 'Senha salva, mas este link não traz o código do convite, então sua ficha ainda não foi ligada. Peça ao Marcos um novo link de convite e abra por ele.';
+  return 'Senha salva, mas sua ficha ainda NÃO foi ligada. Confira se o e-mail é o mesmo da avaliação ('+email+') e toque em "Tentar ligar minha ficha" de novo. Se continuar, peça ao Marcos um novo link de convite.';
+}
+async function finishWithClaim(email){
+  msg.textContent='Senha salva. Ligando sua ficha…';
+  const result=await claimProfile();
+  if(result.ok){
+    msg.textContent='Pronto! Senha criada e ficha ligada. Agora abra o app MM Team e entre com '+email+' e a senha que você acabou de criar.';
+    btn.disabled=true;
+  }else{
+    // Mantém o código guardado para o app tentar no primeiro login.
+    if(inviteCode) savePending(email,inviteCode);
+    msg.textContent=claimFailMessage(result,email);
+    btn.textContent='Tentar ligar minha ficha';
+    btn.disabled=false;
+  }
+}
 (async()=>{ const hash=new URLSearchParams(location.hash.slice(1)); const at=hash.get('access_token'), rt=hash.get('refresh_token');
  if(at&&rt){ const {data,error}=await supabaseClient.auth.setSession({access_token:at,refresh_token:rt});
    if(!error&&data.session){ inviteSession=true; emailInput.value=data.session.user.email||''; emailInput.readOnly=true; }
@@ -25,22 +69,32 @@ let inviteSession=false;
  const {data}=await supabaseClient.auth.getSession();
  if(data.session){ inviteSession=true; emailInput.value=data.session.user.email||''; emailInput.readOnly=true; msg.textContent='Sessão ativa. Crie sua senha.'; }
  else msg.textContent='Abra esta página pelo link de convite que o treinador enviou.'; })();
-document.getElementById('btn').onclick=async()=>{ const p=document.getElementById('pass').value, p2=document.getElementById('pass2').value;
+btn.onclick=async()=>{ const p=document.getElementById('pass').value, p2=document.getElementById('pass2').value;
  const email=emailInput.value.trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent='Confira o e-mail: precisa ser o mesmo da sua avaliação.';return;}
  if(p.length<6){msg.textContent='Senha precisa de pelo menos 6 caracteres.';return;}
  if(p!==p2){msg.textContent='As senhas não conferem.';return;}
+ btn.disabled=true;
  msg.textContent='Salvando…';
  if(inviteSession){ const {error}=await supabaseClient.auth.updateUser({password:p});
-   if(error){msg.textContent='Erro: '+error.message;return;}
-   await supabaseClient.rpc('claim_student_profile',{p_invite_code:inviteCode||null});
-   msg.textContent='Senha criada! Agora abra o app MM Team e entre com seu e-mail e essa senha.'; return; }
+   if(error){msg.textContent='Erro: '+error.message;btn.disabled=false;return;}
+   await finishWithClaim(email); return; }
  // Aluno convidado: cria a conta com o e-mail da avaliação + senha escolhida.
  const {data,error}=await supabaseClient.auth.signUp({email,password:p});
- if(error){ msg.textContent=/already registered|already exists/i.test(error.message)
-   ? 'Esse e-mail já tem senha criada. Abra o app e entre com ele, ou use "Esqueci minha senha".'
-   : 'Erro: '+error.message; return; }
- if(data.session){ await supabaseClient.rpc('claim_student_profile',{p_invite_code:inviteCode||null});
-   msg.textContent='Senha criada! Agora abra o app MM Team e entre com '+email+' e a senha que você acabou de criar.'; }
- else msg.textContent='Quase lá! Enviamos um e-mail de confirmação para '+email+'. Confirme e depois entre no app com esse e-mail e sua senha.'; };
+ if(error){
+   // Conta já criada numa tentativa anterior (ex.: senha criada mas ficha não
+   // ligou): entra com a senha digitada e tenta ligar a ficha de novo.
+   if(/already registered|already exists/i.test(error.message)&&inviteCode){
+     const signIn=await supabaseClient.auth.signInWithPassword({email,password:p});
+     if(signIn.error){ msg.textContent='Esse e-mail já tem conta e a senha digitada não confere. Use a senha que você criou ou peça ao Marcos um novo link de convite.'; btn.disabled=false; return; }
+     inviteSession=true;
+     await finishWithClaim(email); return;
+   }
+   msg.textContent=/already registered|already exists/i.test(error.message)
+     ? 'Esse e-mail já tem senha criada. Abra o app e entre com ele, ou use "Esqueci minha senha".'
+     : 'Erro: '+error.message;
+   btn.disabled=false; return; }
+ if(data.session){ await finishWithClaim(email); }
+ else { if(inviteCode) savePending(email,inviteCode);
+   msg.textContent='Quase lá! Enviamos um e-mail de confirmação para '+email+'. Confirme, abra este link de convite de novo e depois entre no app.'; btn.disabled=false; } };
 </script></body></html>
