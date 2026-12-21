@@ -1,90 +1,185 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marcos Menezes · MM Team</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Montserrat,Arial,sans-serif;background:#0B0B0D;color:#F5F3EE}
-h1,h2{font-family:Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;text-transform:uppercase}
-a{color:inherit}.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding:8vw;background:radial-gradient(60% 50% at 80% 20%,#3a2d12,#0B0B0D)}
-.kicker{color:#E8C97A;letter-spacing:.35em;font-size:12px}.hero h1{font-size:clamp(52px,11vw,130px);line-height:.9;margin:16px 0}.gold{color:#C6A15B}
-.btn{display:inline-block;background:#C6A15B;color:#111;padding:16px 28px;border-radius:99px;font-weight:800;text-decoration:none;margin:8px 8px 0 0}
-.btn.ghost{background:transparent;color:#F5F3EE;border:1px solid #C6A15B}
-section{padding:72px 8vw}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.card{background:#1A1A1E;border:1px solid #333;border-radius:20px;padding:26px}.price{font-size:42px;color:#E8C97A;font-weight:900}
-.stats{display:flex;gap:40px;flex-wrap:wrap}.stats b{font-size:44px;color:#E8C97A;display:block}
-footer{padding:40px 8vw;border-top:1px solid #333;color:#aaa}
-.launch{text-align:center;background:radial-gradient(60% 60% at 50% 0,#3a2d12,#0B0B0D)}
-.countdown{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:34px 0}
-.countdown div{background:#1A1A1E;border:1px solid #C6A15B;border-radius:18px;min-width:96px;padding:18px 10px}
-.countdown b{display:block;font-size:46px;color:#E8C97A;font-variant-numeric:tabular-nums}
-.countdown span{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:#aaa}
-.store-btn{display:inline-block;padding:16px 28px;border-radius:99px;font-weight:800;text-decoration:none;margin:8px 8px 0 0;border:1px solid #C6A15B;color:#F5F3EE}
-.store-btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
-.store-btn small{display:block;font-weight:600;color:#E8C97A}
-</style></head><body>
-<header class="hero"><div class="kicker">MM TEAM · SANTO ANTÔNIO/RN · CREF 009843-G/RN</div>
-<h1>Marcos<br><span class="gold">Menezes</span></h1>
-<p style="max-width:560px;font-size:19px">Treinamento com conhecimento, correção de verdade e resultado sem atalho. Presencial e online, com avaliação completa e app próprio da tropa.</p>
-<div><a class="btn" href="https://teammarcos98-collab.github.io/avaliacao-menezes-site/">Agendar avaliação · R$ 90</a><a class="btn ghost" href="https://www.instagram.com/marcosmenezees1/">Instagram</a></div></header>
-<section><div class="stats"><div><b>900+</b>alunos na base</div><div><b>15–60+</b>anos atendidos</div><div><b>752</b>exercícios em vídeo no app</div></div></section>
-<section><h2>Como funciona</h2><div class="grid">
-<div class="card"><h3>1 · Avaliação</h3><p>Presencial ou online completa: medidas, composição corporal, postura e plano de ação.</p><p class="price">R$ 90</p><a class="btn" href="https://teammarcos98-collab.github.io/avaliacao-menezes-site/">Reservar horário</a></div>
-<div class="card"><h3>2 · Treino no app MM Team</h3><p>Treino montado pra você, vídeo de cada exercício, carga, evolução, comunidade e dieta da nutricionista.</p></div>
-<div class="card"><h3>3 · Evolução</h3><p>Reavaliação em até 3 meses, comparação de resultados e ajuste do treino.</p><a class="btn ghost" href="https://teammarcos98-collab.github.io/avaliacao-menezes-site/#/antes-e-depois">Ver antes e depois</a></div>
-</div></section>
-<section><h2>Loja MM Team</h2><p>Suplementos selecionados, retirada na loja ou entrega. Compra dentro do app, pagamento Pix ou cartão.</p></section>
-<section><h2>Conteúdo</h2><p>Ensinamento de treino toda semana.</p><a class="btn" href="https://www.youtube.com/@TreinadorMarcosMenezees">YouTube</a><a class="btn ghost" href="https://www.instagram.com/marcosmenezees1/">@marcosmenezees1</a></section>
-<section class="launch" id="app">
-<div class="kicker">APP MM TEAM</div>
-<h2>Lançamento em <span class="gold">março</span></h2>
-<p style="max-width:560px;margin:0 auto;font-size:18px">O app próprio da tropa chega em março para <strong>iOS e Android</strong>. Treino com vídeo, avaliação, evolução, comunidade e loja, tudo num lugar só.</p>
-<div class="countdown" role="timer" aria-label="Contagem regressiva para o lançamento do app MM Team">
-<div><b id="cd-days">--</b><span>Dias</span></div>
-<div><b id="cd-hours">--</b><span>Horas</span></div>
-<div><b id="cd-mins">--</b><span>Minutos</span></div>
-<div><b id="cd-secs">--</b><span>Segundos</span></div>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marcos Menezes · MM Team</title>
+<meta name="description" content="Marcos Menezes, personal trainer. Avaliação, treino e o app MM Team chegando em março para iOS e Android.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230B0B0D'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='%23C6A15B' font-family='Arial Black'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0B0B0D;--panel:#1A1A1E;--gold:#C6A15B;--gold2:#E8C97A;--ink:#F5F3EE;--mut:#b9b3a6}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-serif;overflow-x:hidden}
+body.locked{overflow:hidden;height:100dvh}
+h2,.bebas{font-family:"Bebas Neue","Arial Narrow",Arial,sans-serif;letter-spacing:.04em;font-weight:400}
+a{color:inherit}
+#preloader{position:fixed;inset:0;z-index:100;background:radial-gradient(60% 50% at 50% 40%,#241d10,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .8s,visibility .8s;text-align:center;padding:24px}
+#preloader.done{opacity:0;visibility:hidden;pointer-events:none}
+.logoM{font-family:"Arial Black",Arial;font-size:clamp(90px,22vw,170px);line-height:1;background:linear-gradient(160deg,var(--gold2),var(--gold) 55%,#8a6d33);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04);filter:brightness(1.25)}}
+#preloader .name{font-size:clamp(22px,5vw,34px);letter-spacing:.35em}
+.bar{width:min(320px,70vw);height:3px;background:#333;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+#pct{color:var(--gold2);font-variant-numeric:tabular-nums}
+.enter{display:none;gap:12px;flex-wrap:wrap;justify-content:center}.enter.show{display:flex}
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(160deg,var(--gold2),var(--gold));color:#171207;font-weight:800;text-decoration:none;cursor:pointer;font-size:15px}
+.btn.ghost{background:transparent;color:var(--gold2)}.btn.disabled{opacity:.45;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,44px);background:linear-gradient(#0b0b0dd9,transparent)}
+header .brand{font-family:"Arial Black";color:var(--gold2);font-size:20px}header .brand span{color:var(--ink);font-family:Montserrat;font-weight:700;font-size:13px;letter-spacing:.25em;margin-left:8px}
+header nav{display:flex;gap:18px;font-size:13px;font-weight:700}header nav a{text-decoration:none;opacity:.85}header nav a:hover{color:var(--gold2)}
+#soundBtn{background:#0008;border:1px solid #c6a15b66;color:var(--gold2);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:700}
+#actsNav{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:14px}
+#actsNav a{display:flex;align-items:center;gap:8px;text-decoration:none;font-size:11px;letter-spacing:.2em;color:var(--mut);justify-content:flex-end}
+#actsNav a i{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold);display:block;transition:.3s}
+#actsNav a.on{color:var(--gold2)}#actsNav a.on i{background:var(--gold);transform:scale(1.5)}
+#actsNav a em{font-style:normal;opacity:0;transition:.3s}#actsNav a.on em,#actsNav a:hover em{opacity:1}
+.act{height:260vh;position:relative}.pin{position:sticky;top:0;height:100dvh;overflow:hidden}
+.pin video,.pin img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pin::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0b0de6,#0b0b0d80 45%,transparent 75%),linear-gradient(0deg,#0b0b0dcc,transparent 45%)}
+.copy{position:absolute;z-index:2;left:clamp(20px,7vw,110px);bottom:12dvh;max-width:640px;will-change:transform,opacity}
+.kicker{color:var(--gold2);letter-spacing:.35em;font-size:12px;font-weight:800;margin-bottom:10px}
+.copy h2{font-size:clamp(52px,10vw,118px);line-height:.92;text-transform:uppercase}
+.copy p{color:#e8e2d4;font-size:clamp(15px,2vw,19px);line-height:1.55;margin:16px 0 22px;max-width:520px}
+.scrollHint{position:absolute;z-index:2;bottom:22px;left:50%;transform:translateX(-50%);color:var(--mut);font-size:11px;letter-spacing:.3em;animation:bob 1.8s infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+.progress{position:absolute;z-index:3;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0}
+#caminhos{padding:110px 0 90px;background:radial-gradient(70% 60% at 50% 0,#221b0e,var(--bg))}
+#caminhos h2{text-align:center;font-size:clamp(42px,7vw,76px);text-transform:uppercase}
+#caminhos .sub{text-align:center;color:var(--mut);margin:10px 20px 44px}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px clamp(20px,7vw,110px) 26px;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
+.card{scroll-snap-align:start;flex:0 0 min(340px,82vw);background:linear-gradient(165deg,#242028,var(--panel));border:1px solid #c6a15b44;border-radius:24px;padding:30px;min-height:300px;display:flex;flex-direction:column;gap:14px}
+.card .ic{font-size:40px}.card h3{font-size:30px}.card p{color:var(--mut);line-height:1.55;flex:1}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:#444}.dots i.on{background:var(--gold)}
+#final{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 20px 70px;background:radial-gradient(60% 50% at 50% 35%,#2a2110,var(--bg) 75%)}
+#final h2{font-size:clamp(46px,9vw,104px);text-transform:uppercase;line-height:.95}
+.count{display:flex;gap:clamp(10px,3vw,30px);margin:38px 0}.count div{min-width:76px}
+.count b{font-family:"Bebas Neue","Arial Narrow";font-weight:400;font-size:clamp(46px,9vw,84px);color:var(--gold2);font-variant-numeric:tabular-nums}
+.count span{display:block;color:var(--mut);letter-spacing:.3em;font-size:11px}
+.stores{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+footer{padding:34px 20px;text-align:center;color:var(--mut);font-size:13px;border-top:1px solid #ffffff14;line-height:1.9}
+footer a{color:var(--gold2);text-decoration:none;font-weight:700}
+@media(max-width:760px){header nav{display:none}#actsNav{right:8px}#actsNav a em{display:none}.act{height:200vh}.copy{bottom:10dvh;right:34px}.pin::after{background:linear-gradient(0deg,#0b0b0df2 8%,#0b0b0d66 55%,transparent)}.count div{min-width:62px}}
+@media(prefers-reduced-motion:reduce){.logoM,.scrollHint{animation:none}html{scroll-behavior:auto}}
+</style></head>
+<body class="locked">
+<div id="preloader" role="dialog" aria-label="Carregando site MM Team">
+  <div class="logoM">M</div><div class="name bebas">MARCOS MENEZES</div>
+  <div class="bar"><i id="barFill"></i></div><div id="pct">0%</div>
+  <div class="enter" id="enterBox">
+    <button class="btn" id="enterSound">▶ Entrar com som</button>
+    <button class="btn ghost" id="enterMute">Entrar sem som</button>
+  </div>
 </div>
-<p id="cd-status">Faltam para 1º de março de 2027:</p>
-<div>
-<a class="store-btn" id="btn-appstore" href="#" aria-disabled="true"> App Store<small>Em breve</small></a>
-<a class="store-btn" id="btn-playstore" href="#" aria-disabled="true">▶ Google Play<small>Em breve</small></a>
-</div>
+<header>
+  <div class="brand">M<span>MM TEAM</span></div>
+  <nav><a href="#ato1">Início</a><a href="#ato2">Avaliação</a><a href="#ato3">Treino</a><a href="#caminhos">Caminhos</a><a href="#final">O app</a></nav>
+  <button id="soundBtn" aria-label="Alternar som">🔇 Som</button>
+</header>
+<nav id="actsNav" aria-label="Atos">
+  <a href="#ato1"><em>01 · MARCOS</em><i></i></a><a href="#ato2"><em>02 · AVALIAÇÃO</em><i></i></a>
+  <a href="#ato3"><em>03 · TREINO</em><i></i></a><a href="#ato4"><em>04 · TROPA</em><i></i></a>
+  <a href="#ato5"><em>05 · O APP</em><i></i></a>
+</nav>
+<main id="acts"></main>
+<section id="caminhos">
+  <h2>Escolha seu caminho</h2><p class="sub">Arraste para o lado. Um passo de cada vez, do seu jeito.</p>
+  <div class="track" id="track"></div><div class="dots" id="dots"></div>
 </section>
-<footer>Marcos Menezes · MM Team · Musculação e funcional · Santo Antônio/RN</footer>
+<section id="final">
+  <div class="logoM" style="font-size:clamp(70px,16vw,130px)">M</div>
+  <div class="kicker">05 · O APP MM TEAM</div><h2>Chega em março</h2>
+  <p style="color:var(--mut);max-width:520px;line-height:1.6">Treino, avaliação, comunidade e loja num app só, para iOS e Android. A contagem já começou.</p>
+  <div class="count" aria-label="Contagem regressiva para 1 de março de 2027">
+    <div><b id="cd">00</b><span>DIAS</span></div><div><b id="ch">00</b><span>HORAS</span></div>
+    <div><b id="cm">00</b><span>MIN</span></div><div><b id="cs">00</b><span>SEG</span></div>
+  </div>
+  <div class="stores">
+    <a class="btn disabled" id="storeApple" href="#" aria-disabled="true"> App Store · Em breve</a>
+    <a class="btn disabled" id="storePlay" href="#" aria-disabled="true">▶ Google Play · Em breve</a>
+  </div>
+  <p style="margin-top:26px"><a class="btn ghost" href="https://teammarcos98-collab.github.io/avaliacao-menezes-site/">Agendar avaliação · R$ 90</a></p>
+</section>
+<footer>Marcos Menezes · CREF 009843-G/RN · Santo Antônio/RN<br>
+<a href="https://www.instagram.com/marcosmenezees1" target="_blank" rel="noopener">Instagram</a> ·
+<a href="https://www.youtube.com/@TreinadorMarcosMenezees" target="_blank" rel="noopener">YouTube</a> ·
+<a href="https://teammarcos98-collab.github.io/avaliacao-menezes-site/">Agendar avaliação</a></footer>
 <script>
-// ===== CONFIG DO LANÇAMENTO (trocar aqui quando as lojas liberarem) =====
-const LAUNCH = {
-  date: '2027-03-01T00:00:00-03:00', // 01/03/2027 00:00 America/Sao_Paulo
-  appStoreUrl: '',   // ex.: 'https://apps.apple.com/app/id000000000'
-  playStoreUrl: ''   // ex.: 'https://play.google.com/store/apps/details?id=...'
-};
-// =======================================================================
-(function(){
-  const target = new Date(LAUNCH.date).getTime();
-  const el = id => document.getElementById(id);
-  function wire(id, url){
-    const btn = el(id);
-    if (url && Date.now() >= target) {
-      btn.href = url;
-      btn.removeAttribute('aria-disabled');
-      btn.querySelector('small').textContent = 'Baixar agora';
-    }
-  }
-  function tick(){
-    const diff = target - Date.now();
-    if (diff <= 0) {
-      el('cd-days').textContent = el('cd-hours').textContent =
-      el('cd-mins').textContent = el('cd-secs').textContent = '00';
-      el('cd-status').textContent = 'Chegou março! O app MM Team está a caminho das lojas.';
-      wire('btn-appstore', LAUNCH.appStoreUrl);
-      wire('btn-playstore', LAUNCH.playStoreUrl);
-      clearInterval(timer);
-      return;
-    }
-    const s = Math.floor(diff/1000);
-    el('cd-days').textContent  = String(Math.floor(s/86400)).padStart(2,'0');
-    el('cd-hours').textContent = String(Math.floor(s%86400/3600)).padStart(2,'0');
-    el('cd-mins').textContent  = String(Math.floor(s%3600/60)).padStart(2,'0');
-    el('cd-secs').textContent  = String(s%60).padStart(2,'0');
-  }
-  const timer = setInterval(tick, 1000);
-  tick();
-})();
-</script>
-</body></html>
+const LAUNCH={date:new Date('2027-03-01T00:00:00-03:00'),appStoreUrl:'',playStoreUrl:''};
+const SITE='https://teammarcos98-collab.github.io/avaliacao-menezes-site/';
+const ACTS=[
+ ['ATO 01 · MARCOS MENEZES','Treino com<br>direção','Sou Marcos Menezes, personal trainer de musculação e funcional. Mais de 900 alunos já treinaram comigo — agora a tropa ganha casa própria.','Agendar avaliação · R$ 90',SITE],
+ ['ATO 02 · AVALIAÇÃO','Medir pra<br>evoluir','Avaliação completa, presencial ou online: medidas, dobras, composição corporal e comparação com a anterior. Sem achismo, com número.','Quero minha avaliação',SITE],
+ ['ATO 03 · TREINO','Cada série<br>conta','Treino montado no meu jeito de prescrever, com vídeo de cada exercício, carga registrada e descanso cronometrado.','Ver como funciona','#caminhos'],
+ ['ATO 04 · A TROPA','Ninguém treina<br>sozinho','Comunidade, ranking, recordes pessoais e a loja da tropa. Constância vira resultado quando tem gente junto.','Entrar pra tropa','#caminhos'],
+ ['ATO 05 · O APP','MM Team<br>em março','O app da tropa chega em março para iOS e Android. Desce mais um pouco e vê a contagem.','Ver a contagem','#final'],
+];
+const CARDS=[
+ ['📋','Avaliação','Presencial ou online, R$ 90. Sinal de R$ 40 e o resto no dia. Pix ou cartão, confirma sozinho.','Agendar agora',SITE],
+ ['📱','App MM Team','Treino, avaliação, comunidade e loja num lugar só. Lançamento em março, iOS e Android.','Ver a contagem','#final'],
+ ['🛒','Loja da tropa','Suplementos selecionados por mim, retirada na loja ou entrega. Dentro do app.','Conhecer','#final'],
+ ['▶️','YouTube','Ensinamento de treino toda semana no canal Treinador Marcos Menezes.','Assistir','https://www.youtube.com/@TreinadorMarcosMenezees'],
+ ['📸','Instagram','Bastidores, dicas rápidas e a rotina da tropa em @marcosmenezees1.','Seguir','https://www.instagram.com/marcosmenezees1'],
+];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const main=document.getElementById('acts');
+ACTS.forEach((a,i)=>{
+  const s=document.createElement('section');s.className='act';s.id='ato'+(i+1);
+  s.innerHTML=`<div class="pin"><img class="poster" src="posters/ato${i+1}.jpg" alt="">
+  <video src="videos/ato${i+1}.mp4" poster="posters/ato${i+1}.jpg" muted playsinline preload="auto" disablepictureinpicture></video>
+  <div class="copy"><div class="kicker">${a[0]}</div><h2>${a[1]}</h2><p>${a[2]}</p><a class="btn" href="${a[4]}">${a[3]}</a></div>
+  ${i===0?'<div class="scrollHint">DESCE ↓</div>':''}<div class="progress"></div></div>`;
+  main.appendChild(s);
+});
+const track=document.getElementById('track'),dots=document.getElementById('dots');
+CARDS.forEach((c,i)=>{
+  const d=document.createElement('article');d.className='card';
+  d.innerHTML=`<div class="ic">${c[0]}</div><h3 class="bebas">${c[1]}</h3><p>${c[2]}</p><a class="btn ghost" href="${c[4]}" ${c[4].startsWith('http')?'target="_blank" rel="noopener"':''}>${c[3]}</a>`;
+  track.appendChild(d);const dot=document.createElement('i');if(!i)dot.className='on';dots.appendChild(dot);
+});
+track.addEventListener('scroll',()=>{const idx=Math.round(track.scrollLeft/(track.children[0].offsetWidth+20));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===idx));},{passive:true});
+/* scroll-driven scrubbing: descer avança, subir retrocede, com lerp */
+const sections=[...document.querySelectorAll('.act')].map(sec=>({sec,video:sec.querySelector('video'),
+  copy:sec.querySelector('.copy'),prog:sec.querySelector('.progress'),target:0,current:0,dur:0}));
+sections.forEach(o=>o.video.addEventListener('loadedmetadata',()=>{o.dur=o.video.duration||0;o.video.pause();}));
+const navLinks=[...document.querySelectorAll('#actsNav a')];let entered=false;
+function frame(){
+  const vh=innerHeight;let active=0,best=1e9;
+  sections.forEach((o,i)=>{
+    const r=o.sec.getBoundingClientRect(),total=o.sec.offsetHeight-vh;
+    const p=Math.min(1,Math.max(0,-r.top/total));o.target=p;
+    o.current+=(o.target-o.current)*(reduced?1:0.085);
+    if(o.dur&&entered&&Math.abs(o.video.currentTime-o.current*o.dur)>0.033){
+      try{o.video.currentTime=o.current*(o.dur-0.05);}catch(e){}}
+    o.prog.style.width=(p*100)+'%';
+    const fade=p<0.08?p/0.08:p>0.92?(1-p)/0.08:1;
+    o.copy.style.opacity=fade;o.copy.style.transform=`translateY(${(1-fade)*36}px)`;
+    const mid=Math.abs(r.top+r.height/2-vh/2);if(mid<best){best=mid;active=i;}
+  });
+  navLinks.forEach((a,i)=>a.classList.toggle('on',i===active));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+/* preloader */
+let loaded=0;const total=sections.length;
+const barFill=document.getElementById('barFill'),pct=document.getElementById('pct');
+function bump(){loaded++;const p=Math.round(loaded/total*100);barFill.style.width=p+'%';pct.textContent=p+'%';
+  if(loaded>=total)document.getElementById('enterBox').classList.add('show');}
+sections.forEach(o=>{if(o.video.readyState>=2)bump();
+  else{o.video.addEventListener('loadeddata',bump,{once:true});o.video.addEventListener('error',bump,{once:true});}});
+setTimeout(()=>{if(loaded<total){loaded=total-1;bump();}},6000);
+let sound=false;
+function enter(withSound){sound=withSound;entered=true;
+  sections.forEach(o=>{o.video.muted=!sound;});
+  document.getElementById('soundBtn').textContent=sound?'🔊 Som':'🔇 Som';
+  document.getElementById('preloader').classList.add('done');document.body.classList.remove('locked');}
+document.getElementById('enterSound').onclick=()=>enter(true);
+document.getElementById('enterMute').onclick=()=>enter(false);
+document.getElementById('soundBtn').onclick=()=>enter(!sound);
+/* contagem */
+const pad=n=>String(n).padStart(2,'0');
+function tick(){let diff=LAUNCH.date-new Date();
+  if(diff<=0){diff=0;[['storeApple',LAUNCH.appStoreUrl,'Baixar na App Store'],
+    ['storePlay',LAUNCH.playStoreUrl,'Baixar no Google Play']].forEach(([id,url,label])=>{
+    if(url){const a=document.getElementById(id);a.href=url;a.textContent=label;
+      a.classList.remove('disabled');a.removeAttribute('aria-disabled');}});}
+  cd.textContent=pad(Math.floor(diff/864e5));ch.textContent=pad(Math.floor(diff/36e5)%24);
+  cm.textContent=pad(Math.floor(diff/6e4)%60);cs.textContent=pad(Math.floor(diff/1e3)%60);}
+tick();setInterval(tick,1000);
+</script></body></html>
