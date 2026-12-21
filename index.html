@@ -1565,7 +1565,7 @@ body.has-whatsapp-float {
                   <label class="payment-option"><input type="radio" name="booking-payment" value="pix_infinitepay" checked>
                     <span><b>⚡ Pix automático InfinitePay · R$ 40,00</b><small>Cai na conta $tropasm e confirma sozinho, sem comprovante. Você paga no checkout seguro da InfinitePay escolhendo Pix.</small></span></label>
                   <label class="payment-option"><input type="radio" name="booking-payment" value="cartao">
-                    <span><b>💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay com taxas repassadas ao cliente.</small></span></label>
+                    <span><b>💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay parcelado, taxa da maquininha por conta do cliente.</small></span></label>
                 </div>
                 <button id="btn-submit" class="btn btn-gold btn-block" disabled>🔒 Reservar e pagar o sinal</button>
               </div>
@@ -1613,7 +1613,7 @@ body.has-whatsapp-float {
                   <label class="payment-option"><input type="radio" name="online-payment" value="pix_infinitepay" checked>
                     <span><b>⚡ Pix automático InfinitePay · R$ 90,00</b><small>Cai na conta $tropasm e confirma sozinho, sem comprovante. Você paga no checkout seguro da InfinitePay escolhendo Pix.</small></span></label>
                   <label class="payment-option"><input type="radio" name="online-payment" value="cartao">
-                    <span><b>💳 Cartão InfinitePay · R$ 90,00 + taxas</b><small>Checkout InfinitePay com taxas repassadas ao cliente.</small></span></label>
+                    <span><b>💳 Cartão InfinitePay · R$ 90,00 + taxas</b><small>Checkout InfinitePay parcelado, taxa da maquininha por conta do cliente.</small></span></label>
                 </div>
                 <button id="btn-online-submit" class="btn btn-gold btn-block">📤 Enviar e pagar R$ 90,00</button>
               </div>
@@ -2477,6 +2477,14 @@ body.has-whatsapp-float {
               `/api/online/result-file/${encodeURIComponent(nsu)}?whatsapp=${encodeURIComponent(whatsapp)}`,
               'resultado-avaliacao-mm-team',
             ).catch((err) => toast(err.message, 'error')));
+            return;
+          }
+          if (data.status === 'expired' && (state.returnExpiredPolls = (state.returnExpiredPolls || 0) + 1) <= 120) {
+            // Expirado não é fim: o servidor confere na InfinitePay a
+            // cada consulta; se pagou, confirma sozinho nesta tela.
+            $('return-body').innerHTML = `<div class="result-card"><div class="result-icon warn">⏳</div>
+              <h1>Verificando seu pagamento…</h1>
+              <p>O prazo da reserva passou, mas estamos conferindo direto com a InfinitePay. Se você pagou, a confirmação aparece aqui sozinha.</p></div>`;
             return;
           }
           if (['cancelled', 'expired'].includes(data.status)) {
