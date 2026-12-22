@@ -1545,6 +1545,7 @@ body.has-whatsapp-float {
                 </div>
                 <div class="wizard-step">
                   <h3><span class="num">2</span> Escolha o horário</h3>
+                  <p class="form-hint" style="margin:-4px 0 10px">Pode escolher <b>2 ou mais horários</b> — inclusive em dias diferentes, trocando o dia no calendário. É <b>um pagamento só</b> do sinal somado (R$ 40 por horário). Toque de novo para desmarcar.</p>
                   <div id="slots-area"><div class="slots-empty">👆 Toque em um dia com vagas no calendário.</div></div>
                 </div>
                 <div class="wizard-step">
@@ -1556,16 +1557,16 @@ body.has-whatsapp-float {
               <div class="summary-card">
                 <h3>Resumo</h3>
                 <div class="summary-selection" id="summary-selection"><span class="placeholder">Escolha a data e o horário.</span></div>
-                <div class="summary-row"><span>Avaliação completa</span><b>R$ 90,00</b></div>
-                <div class="summary-row"><span>Sinal agora</span><b>R$ 40,00</b></div>
-                <div class="summary-row"><span>No dia</span><b>R$ 50,00</b></div>
-                <div class="summary-row total"><span>Total</span><b>R$ 90,00</b></div>
-                <div class="summary-note">💡 <b>R$ 40 agora</b> + <b>R$ 50 no dia</b>. Pix automático InfinitePay e cartão seguram a vaga por <b id="pending-minutes">15 minutos</b> para concluir o pagamento.</div>
+                <div class="summary-row"><span id="sum-eval-label">Avaliação completa</span><b id="sum-eval">R$ 90,00</b></div>
+                <div class="summary-row"><span>Sinal agora</span><b id="sum-deposit">R$ 40,00</b></div>
+                <div class="summary-row"><span>No dia</span><b id="sum-remaining">R$ 50,00</b></div>
+                <div class="summary-row total"><span>Total</span><b id="sum-total">R$ 90,00</b></div>
+                <div class="summary-note">💡 <b id="sum-note">R$ 40 agora + R$ 50 no dia.</b> Pix automático InfinitePay e cartão seguram a vaga por <b id="pending-minutes">15 minutos</b> para concluir o pagamento.</div>
                 <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento do sinal">
                   <label class="payment-option"><input type="radio" name="booking-payment" value="pix_infinitepay" checked>
-                    <span><b>⚡ Pix automático InfinitePay · R$ 40,00</b><small>Cai na conta $tropasm e confirma sozinho, sem comprovante. Você paga no checkout seguro da InfinitePay escolhendo Pix.</small></span></label>
+                    <span><b id="pay-pix-label">⚡ Pix automático InfinitePay · R$ 40,00</b><small>Cai na conta $tropasm e confirma sozinho, sem comprovante. Você paga no checkout seguro da InfinitePay escolhendo Pix.</small></span></label>
                   <label class="payment-option"><input type="radio" name="booking-payment" value="cartao">
-                    <span><b>💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay parcelado, taxa da maquininha por conta do cliente.</small></span></label>
+                    <span><b id="pay-card-label">💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay parcelado, taxa da maquininha por conta do cliente.</small></span></label>
                 </div>
                 <button id="btn-submit" class="btn btn-gold btn-block" disabled>🔒 Reservar e pagar o sinal</button>
               </div>
@@ -1844,7 +1845,7 @@ body.has-whatsapp-float {
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
     const state = {
       config: null, window: null, month: null, calendar: null,
-      selectedDate: null, selectedTime: null,
+      selectedDate: null, selectedTime: null, selectedSlots: [], // [{date,time}] 1 ou vários
       adminDate: null, adminMode: 'day', timers: [], baThumbUrls: [],
     };
 
@@ -1912,7 +1913,7 @@ body.has-whatsapp-float {
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
     const digits = (s) => String(s || '').replace(/\D/g, '');
-    const brl = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const brlFmt = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const fmtDate = (key) => key ? key.split('-').reverse().join('/') : '';
     const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('pt-BR') : '—';
     const methodLabel = (m, provider) => m === 'pix_nubank' || provider === 'nubank' ? 'Pix Nubank'
@@ -2190,7 +2191,6 @@ body.has-whatsapp-float {
 
     async function selectDate(date) {
       state.selectedDate = date;
-      state.selectedTime = null;
       updateSummary();
       await loadCalendar();
       $('slots-area').innerHTML = '<div class="slots-empty">Carregando horários…</div>';
@@ -2200,11 +2200,20 @@ body.has-whatsapp-float {
           $('slots-area').innerHTML = `<div class="slots-empty">${esc(data.holidayName || data.reason || 'Sem atendimento neste dia.')}</div>`;
           return;
         }
+        const isSel = (time) => state.selectedSlots.some((sl) => sl.date === date && sl.time === time);
         $('slots-area').innerHTML = `<div class="slots-grid">${data.slots.map((slot) =>
-          `<button type="button" class="slot-btn" data-time="${slot.time}" ${slot.status !== 'livre' ? 'disabled' : ''}>${slot.time}</button>`).join('')}</div>`;
+          `<button type="button" class="slot-btn ${isSel(slot.time) ? 'selected' : ''}" data-time="${slot.time}" ${slot.status !== 'livre' ? 'disabled' : ''}>${slot.time}</button>`).join('')}</div>`;
         $$('#slots-area [data-time]').forEach((btn) => btn.addEventListener('click', () => {
-          state.selectedTime = btn.dataset.time;
-          $$('#slots-area [data-time]').forEach((b) => b.classList.toggle('selected', b === btn));
+          const time = btn.dataset.time;
+          const idx = state.selectedSlots.findIndex((sl) => sl.date === date && sl.time === time);
+          if (idx >= 0) state.selectedSlots.splice(idx, 1);
+          else {
+            if (state.selectedSlots.length >= 8) return toast('Máximo de 8 horários por vez.', 'error');
+            state.selectedSlots.push({ date, time });
+            state.selectedSlots.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+          }
+          state.selectedTime = state.selectedSlots[0]?.time || null;
+          btn.classList.toggle('selected', idx < 0);
           updateSummary();
         }));
       } catch (err) {
@@ -2213,17 +2222,32 @@ body.has-whatsapp-float {
     }
 
     function updateSummary() {
-      const ready = state.selectedDate && state.selectedTime;
+      const n = state.selectedSlots.length;
+      const ready = n > 0;
       $('summary-selection').innerHTML = ready
-        ? `<b>${fmtDate(state.selectedDate)}</b><br>Horário: <b>${state.selectedTime}</b>`
+        ? state.selectedSlots.map((sl) =>
+            `<b>${fmtDate(sl.date)}</b> às <b>${sl.time}</b>`).join('<br>') +
+          (n > 1 ? `<br><span class="placeholder">${n} horários · pagamento único do sinal</span>` : '')
         : '<span class="placeholder">Escolha a data e o horário.</span>';
+      const count = Math.max(1, n);
+      $('sum-eval-label').textContent = n > 1 ? `${n} avaliações completas` : 'Avaliação completa';
+      $('sum-eval').textContent = brl(9000 * count);
+      $('sum-deposit').textContent = brl(4000 * count);
+      $('sum-remaining').textContent = brl(5000 * count);
+      $('sum-total').textContent = brl(9000 * count);
+      $('sum-note').textContent = `${brl(4000 * count)} agora + ${brl(5000 * count)} no dia${n > 1 ? ` (${n} horários, sinal somado num pagamento só)` : ''}.`;
+      $('pay-pix-label').textContent = `⚡ Pix automático InfinitePay · ${brl(4000 * count)}`;
+      $('pay-card-label').textContent = `💳 Cartão InfinitePay · ${brl(4000 * count)} + taxas`;
       $('btn-submit').disabled = !ready;
+      $('btn-submit').textContent = n > 1
+        ? `🔒 Reservar ${n} horários e pagar ${brl(4000 * count)}`
+        : '🔒 Reservar e pagar o sinal';
     }
 
     $('btn-submit').addEventListener('click', async () => {
       const name = $('f-name').value.trim();
       const whatsapp = digits($('f-whatsapp').value);
-      if (!state.selectedDate || !state.selectedTime) return toast('Escolha dia e horário.', 'error');
+      if (!state.selectedSlots.length) return toast('Escolha dia e horário.', 'error');
       if (name.length < 3) return toast('Informe seu nome completo.', 'error');
       if (whatsapp.length < 10) return toast('Informe seu WhatsApp com DDD.', 'error');
       const btn = $('btn-submit');
@@ -2233,7 +2257,8 @@ body.has-whatsapp-float {
         const data = await api('/api/booking/create', {
           method: 'POST',
           body: {
-            date: state.selectedDate, time: state.selectedTime, name, whatsapp,
+            date: state.selectedSlots[0].date, time: state.selectedSlots[0].time,
+            slots: state.selectedSlots, name, whatsapp,
             payment_method: choice,
           },
         });
@@ -2241,7 +2266,7 @@ body.has-whatsapp-float {
         window.location.href = checkoutUrl(data.checkout_url);
       } catch (err) {
         toast(err.message, 'error');
-        btn.disabled = false; btn.textContent = '🔒 Reservar e pagar o sinal';
+        btn.disabled = false; updateSummary();
       }
     });
 
@@ -2466,7 +2491,9 @@ body.has-whatsapp-float {
               <div class="result-icon ok">✓</div><h1>Pagamento aprovado!</h1>
               <p>${type === 'online'
                 ? 'Sua consultoria online foi confirmada. Acompanhe fotos e resultado na área do cliente.'
-                : `Seu sinal foi aprovado e a vaga de ${fmtDate(data.date)} às ${esc(data.time)} está garantida. Restante de R$ 50 no dia.`}</p>
+                : (data.slots?.length > 1
+                  ? `Seu sinal foi aprovado e suas ${data.slots.length} vagas estão garantidas: ${data.slots.map((sl) => `${fmtDate(sl.date)} às ${esc(sl.time)}`).join(' · ')}. Restante de R$ 50 por avaliação no dia.`
+                  : `Seu sinal foi aprovado e a vaga de ${fmtDate(data.date)} às ${esc(data.time)} está garantida. Restante de R$ 50 no dia.`)}</p>
               ${type === 'online' && data.status === 'ready' && data.result_text
                 ? `<div class="result-details" style="white-space:pre-wrap;text-align:left">${esc(data.result_text)}</div>` : ''}
               ${type === 'online' && data.has_result_file && whatsapp
