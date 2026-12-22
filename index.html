@@ -1913,7 +1913,7 @@ body.has-whatsapp-float {
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
     const digits = (s) => String(s || '').replace(/\D/g, '');
-    const brlFmt = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const brl = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const fmtDate = (key) => key ? key.split('-').reverse().join('/') : '';
     const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('pt-BR') : '—';
     const methodLabel = (m, provider) => m === 'pix_nubank' || provider === 'nubank' ? 'Pix Nubank'
@@ -2191,7 +2191,8 @@ body.has-whatsapp-float {
 
     async function selectDate(date) {
       state.selectedDate = date;
-      updateSummary();
+      // Resumo nunca pode bloquear a busca de horários do dia clicado.
+      try { updateSummary(); } catch (err) { console.error(err); }
       await loadCalendar();
       $('slots-area').innerHTML = '<div class="slots-empty">Carregando horários…</div>';
       try {
