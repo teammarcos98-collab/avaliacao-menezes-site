@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MM Team Treinador — Agendamento de Avaliação Física</title>
   <meta name="description" content="Agende sua avaliação física completa com o Treinador Marcos Menezes (MM Team). Presencial em Santo Antônio/RN ou consultoria online." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://nqttuefcealhideigpng.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#0a0a0c" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1663,10 +1665,11 @@ body.has-whatsapp-float {
       <div class="container">
         <div class="page-head">
           <h1 class="section-title">Meus <span class="gold">agendamentos</span></h1>
-          <p class="section-sub">Consulte avaliações presenciais e consultorias online pelo WhatsApp usado na reserva, sem senha.</p>
+          <p class="section-sub">Consulte avaliações presenciais e consultorias online pelo WhatsApp usado na reserva. Para pagar, cancelar ou ver o resultado completo, informe também o código da reserva/pedido (veio na tela de confirmação).</p>
         </div>
         <div class="booking-card">
           <div class="form-field"><label for="my-whatsapp">Seu WhatsApp (com DDD)</label><input id="my-whatsapp" inputmode="numeric" placeholder="(84) 99999-0000" /></div>
+          <div class="form-field"><label for="my-code">Código da reserva/pedido (opcional)</label><input id="my-code" placeholder="MM-…" autocomplete="off" /></div>
           <button id="btn-my-search" class="btn btn-gold">Buscar</button>
           <div id="my-results" style="margin-top:20px"></div>
         </div>
@@ -1682,6 +1685,7 @@ body.has-whatsapp-float {
         </div>
         <div class="booking-card">
           <div class="form-field"><label for="online-whatsapp">Seu WhatsApp (com DDD)</label><input id="online-whatsapp" inputmode="numeric" /></div>
+          <div class="form-field"><label for="online-code">Código do pedido (opcional, para ver o resultado)</label><input id="online-code" placeholder="MMO-…" autocomplete="off" /></div>
           <button id="btn-online-search" class="btn btn-gold">Buscar minha consultoria</button>
           <div id="online-results" style="margin-top:20px"></div>
         </div>
@@ -2264,6 +2268,7 @@ body.has-whatsapp-float {
           },
         });
         sessionStorage.setItem('mm_booking_whatsapp', whatsapp);
+        sessionStorage.setItem('mm_booking_nsu', data.order_nsu);
         window.location.href = checkoutUrl(data.checkout_url);
       } catch (err) {
         toast(err.message, 'error');
@@ -2313,6 +2318,13 @@ body.has-whatsapp-float {
 
     // ---------- Área do cliente ----------
     function bookingCard(b, whatsapp) {
+      if (b.summary) {
+        return `<div class="booking-item" style="flex-direction:column;align-items:stretch">
+          <div class="bi-name">Avaliação presencial</div>
+          <div class="bi-meta">📅 ${fmtDate(b.date)} às <b>${esc(b.time)}</b>${b.group_size > 1 ? ` · ${b.group_size} horários` : ''}</div>
+          <div class="bi-meta">Para pagar, cancelar ou ver detalhes, informe o código da reserva na busca acima.</div>
+          <div><span class="badge">${statusLabel(b.status)}</span></div></div>`;
+      }
       const isPix = b.payment_method === 'pix_nubank' || b.payment_provider === 'nubank';
       const actions = b.status === 'pending'
         ? `${isPix ? '' : `<button class="btn btn-gold btn-sm" data-pay-booking="${esc(b.order_nsu)}">Pagar Pix/cartão</button>
@@ -2333,6 +2345,13 @@ body.has-whatsapp-float {
     }
 
     function onlineCard(o, whatsapp) {
+      if (o.summary) {
+        return `<div class="booking-item" style="flex-direction:column;align-items:stretch">
+          <div class="bi-name">Consultoria online</div>
+          <div class="bi-meta">Pedido de ${fmtDateTime(o.created_at)}${o.result_ready ? ' · 🏆 resultado pronto' : ''}</div>
+          <div class="bi-meta">Para pagar, enviar fotos ou ver o resultado, informe o código do pedido na busca acima.</div>
+          <div><span class="badge">${statusLabel(o.status)}</span></div></div>`;
+      }
       const missing = (o.missing_kinds || []).map(photoLabel).join(', ');
       const photos = !o.photos_complete && ['pending_payment', 'paid'].includes(o.status)
         ? `<div style="margin-top:12px"><b>📸 Faltam fotos: ${esc(missing)}</b>
@@ -2422,9 +2441,12 @@ body.has-whatsapp-float {
       if (whatsapp.length < 10) return toast('Informe o WhatsApp com DDD.', 'error');
       $('my-results').innerHTML = '<div class="empty-state">Buscando…</div>';
       try {
+        const code = $('my-code').value.trim();
+        const bookingNsu = code || sessionStorage.getItem('mm_booking_nsu') || '';
+        const onlineNsu = code || sessionStorage.getItem('mm_online_nsu') || '';
         const [bookings, online] = await Promise.all([
-          api(`/api/bookings?whatsapp=${encodeURIComponent(whatsapp)}`),
-          api(`/api/online/orders?whatsapp=${encodeURIComponent(whatsapp)}`),
+          api(`/api/bookings?whatsapp=${encodeURIComponent(whatsapp)}${bookingNsu ? `&nsu=${encodeURIComponent(bookingNsu)}` : ''}`),
+          api(`/api/online/orders?whatsapp=${encodeURIComponent(whatsapp)}${onlineNsu ? `&nsu=${encodeURIComponent(onlineNsu)}` : ''}`),
         ]);
         const html = [
           ...bookings.bookings.map((b) => bookingCard(b, whatsapp)),
@@ -2451,7 +2473,9 @@ body.has-whatsapp-float {
       if (whatsapp.length < 10) return toast('Informe o WhatsApp com DDD.', 'error');
       $('online-results').innerHTML = '<div class="empty-state">Buscando…</div>';
       try {
-        const data = await api(`/api/online/orders?whatsapp=${encodeURIComponent(whatsapp)}`);
+        const onlineNsu = $('online-code').value.trim() ||
+          sessionStorage.getItem('mm_online_nsu') || '';
+        const data = await api(`/api/online/orders?whatsapp=${encodeURIComponent(whatsapp)}${onlineNsu ? `&nsu=${encodeURIComponent(onlineNsu)}` : ''}`);
         $('online-results').innerHTML = data.orders.length
           ? data.orders.map((o) => onlineCard(o, whatsapp)).join('')
           : '<div class="empty-state">Nenhuma consultoria online encontrada.</div>';
@@ -2650,7 +2674,7 @@ body.has-whatsapp-float {
 
     $('btn-admin-setup').addEventListener('click', async () => {
       const password = $('admin-new-password').value;
-      if (password.length < 6) return toast('A senha deve ter pelo menos 6 caracteres.', 'error');
+      if (password.length < 12) return toast('A senha deve ter pelo menos 12 caracteres.', 'error');
       if (password !== $('admin-confirm-password').value) return toast('As senhas não conferem.', 'error');
       try {
         const data = await api('/api/admin/setup', { method: 'POST', body: { password } });
@@ -2752,7 +2776,7 @@ body.has-whatsapp-float {
     $('btn-admin-password').addEventListener('click', async () => {
       const current = prompt('Senha atual:');
       if (current == null) return;
-      const newPassword = prompt('Nova senha (mínimo 6 caracteres):');
+      const newPassword = prompt('Nova senha (mínimo 12 caracteres):');
       if (newPassword == null) return;
       try {
         await api('/api/admin/password', { method: 'POST', body: { current, newPassword } });
