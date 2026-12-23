@@ -90,7 +90,11 @@ function parseInfinitePayWebhook(body: Row) {
   const data = b.data || b;
   return {
     nsu: b.order_nsu || b.nsu || data.order_nsu || data.nsu || null,
-    method: normalizeMethod(b.payment_method || data.payment_method),
+    // payment_check exige handle + order_nsu + transaction_nsu + slug.
+    transactionNsu: b.transaction_nsu || data.transaction_nsu || null,
+    slug: b.invoice_slug || b.slug || data.invoice_slug || data.slug || null,
+    method: normalizeMethod(b.payment_method || b.capture_method ||
+      data.payment_method || data.capture_method),
     paid: Boolean(b.paid ?? data.paid ?? false),
   };
 }
@@ -112,7 +116,7 @@ function createIntegrations(env: Env, fetchImpl: typeof fetch) {
       body: JSON.stringify({
         handle: infiniteHandle,
         order_nsu: opts.orderNsu,
-        options: { require_delivery_address: false, assured_installments: 0 }, // 0 = taxa do cartão repassada ao cliente em todas as parcelas (docs InfinitePay); não limita parcelas (checkout mostra até 12x)
+        options: { require_delivery_address: false, assured_installments: 0, single_payment: true }, // 0 = taxa do cartão repassada ao cliente em todas as parcelas (docs InfinitePay); não limita parcelas (checkout mostra até 12x). single_payment: link encerra após 1 pagamento.
         customer: opts.customer,
         items: [{
           name: opts.itemName || "Loja MM Team",
@@ -134,14 +138,19 @@ function createIntegrations(env: Env, fetchImpl: typeof fetch) {
     return { url, raw: json };
   }
 
-  async function infinitePaymentCheck(orderNsu: string) {
+  async function infinitePaymentCheck(orderNsu: string, check: Row = {}) {
     const res = await fetchImpl("https://api.checkout.infinitepay.io/payment_check", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${infiniteApiKey}`,
       },
-      body: JSON.stringify({ order_nsu: orderNsu }),
+      body: JSON.stringify({
+        handle: infiniteHandle,
+        order_nsu: orderNsu,
+        ...(check.transactionNsu ? { transaction_nsu: check.transactionNsu } : {}),
+        ...(check.slug ? { slug: check.slug } : {}),
+      }),
     });
     const raw = await res.text();
     let json: any = null;
@@ -149,10 +158,22 @@ function createIntegrations(env: Env, fetchImpl: typeof fetch) {
     if (!res.ok) {
       throw new Error(`InfinitePay /payment_check respondeu ${res.status}: ${raw.slice(0, 300)}`);
     }
+    const amountRaw = json?.amount ?? json?.data?.amount;
+    const paidAmountRaw = json?.paid_amount ?? json?.data?.paid_amount;
     return {
-      paid: Boolean(json?.paid ?? json?.data?.paid ?? false),
+      paid: json?.success !== false &&
+        Boolean(json?.paid ?? json?.data?.paid ?? false),
+      // amount = valor da cobrança; paid_amount = pago (cartão com
+      // taxa repassada vem maior). Confirmar exige conferir os dois
+      // contra o total do pedido (link de R$ 1 com mesmo NSU não vale).
+      amount: Number.isFinite(Number(amountRaw)) && amountRaw != null
+        ? Math.round(Number(amountRaw)) : null,
+      paidAmount: Number.isFinite(Number(paidAmountRaw)) && paidAmountRaw != null
+        ? Math.round(Number(paidAmountRaw)) : null,
+      installments: json?.installments ?? json?.data?.installments ?? null,
       status: json?.status ?? json?.data?.status ?? null,
-      method: normalizeMethod(json?.payment_method ?? json?.data?.payment_method),
+      method: normalizeMethod(json?.capture_method ?? json?.payment_method ??
+        json?.data?.capture_method ?? json?.data?.payment_method),
       paymentId: json?.payment_id ?? json?.data?.payment_id ?? json?.id ?? json?.data?.id ?? null,
       raw: json,
     };
@@ -414,7 +435,9 @@ export function createHandler(options: Row = {}) {
   }
 
   function genNsu(prefix = "LOJA"): string {
-    return `${prefix}-${nowFn().getTime()}-${randomBytes(3).toString("hex").toUpperCase()}`;
+    // 16 bytes aleatórios (NSU é chave de consulta; timestamp + 3
+    // bytes era adivinhável). Pedidos antigos seguem válidos.
+    return `${prefix}-${randomBytes(16).toString("hex").toUpperCase()}`;
   }
 
   function frontPageUrl(req: Request, page: string, params: Row = {}): string {
@@ -1002,8 +1025,22 @@ export function createHandler(options: Row = {}) {
       last_payment_check: nowIso(),
       updated_at: nowIso(),
     }, { order_nsu: `eq.${order.order_nsu}` });
-    const check = await integrations.infinitePaymentCheck(order.order_nsu);
-    if (check.paid) return confirmShopOrder(order, check);
+    const check = await integrations.infinitePaymentCheck(order.order_nsu, {
+      transactionNsu: opts.transactionNsu || order.infinitepay_transaction_nsu || null,
+      slug: opts.slug || order.infinitepay_slug || null,
+    });
+    const expectedCents = Math.round(Number(order.total_cents));
+    if (check.paid && check.amount === expectedCents &&
+        Number(check.paidAmount) >= expectedCents) {
+      return confirmShopOrder(order, check);
+    }
+    if (check.paid) {
+      console.error(
+        "[payment_check valor divergente loja]", order.order_nsu,
+        "esperado", expectedCents, "amount", check.amount,
+        "paid_amount", check.paidAmount,
+      );
+    }
     if (expired && order.status === "aguardando") {
       const now = nowIso();
       const changed = await appUpdate("shop_orders", {
@@ -1249,7 +1286,11 @@ export function createHandler(options: Row = {}) {
           return json(req, { ok: true, paid: false, demo: true });
         }
         try {
-          const checked = await checkShopOrderPayment(shopOrder, { force: true });
+          const checked = await checkShopOrderPayment(shopOrder, {
+            force: true,
+            transactionNsu: parsed.transactionNsu,
+            slug: parsed.slug,
+          });
           return json(req, { ok: true, paid: checked.status === "pago" });
         } catch (err) {
           console.error("[webhook InfinitePay loja]", String(err));
