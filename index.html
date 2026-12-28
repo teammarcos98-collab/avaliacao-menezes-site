@@ -2105,8 +2105,14 @@ body.has-whatsapp-float {
 
     function parseHash() {
       const raw = window.location.hash.replace(/^#\/?/, '');
-      const [pathPart, queryPart = ''] = raw.split('?');
-      return { path: pathPart || '', params: new URLSearchParams(queryPart) };
+      const cut = raw.indexOf('?');
+      const pathPart = cut === -1 ? raw : raw.slice(0, cut);
+      const queryPart = cut === -1 ? '' : raw.slice(cut + 1);
+      const params = new URLSearchParams(queryPart);
+      new URLSearchParams(window.location.search).forEach((v, k) => {
+        if (!params.has(k)) params.set(k, v);
+      });
+      return { path: pathPart || '', params };
     }
 
     async function route() {
@@ -2495,8 +2501,14 @@ body.has-whatsapp-float {
 
     // ---------- Retorno do pagamento ----------
     async function renderReturn(params) {
-      const nsu = params.get('nsu') || '';
+      const nsu = params.get('nsu') || params.get('order_nsu') || '';
       const type = params.get('type') === 'online' ? 'online' : 'booking';
+      const confirmQs = new URLSearchParams();
+      if (params.get('transaction_nsu')) confirmQs.set('transaction_nsu', params.get('transaction_nsu'));
+      if (params.get('slug') || params.get('invoice_slug')) {
+        confirmQs.set('slug', params.get('slug') || params.get('invoice_slug'));
+      }
+      const confirmSuffix = confirmQs.toString() ? `?${confirmQs.toString()}` : '';
       if (!nsu) {
         $('return-body').innerHTML = '<div class="result-card"><h1>Reserva não informada</h1><p><a href="#/agendar">Agendar novamente</a></p></div>';
         return;
@@ -2504,9 +2516,9 @@ body.has-whatsapp-float {
       const poll = async () => {
         try {
           const data = await api(type === 'online'
-            ? `/api/online/order/${encodeURIComponent(nsu)}`
-            : `/api/booking/${encodeURIComponent(nsu)}`);
-          const paid = type === 'online'
+          ? `/api/online/order/${encodeURIComponent(nsu)}${confirmSuffix}`
+          : `/api/booking/${encodeURIComponent(nsu)}${confirmSuffix}`);
+        const paid = type === 'online'
             ? ['paid', 'ready'].includes(data.status)
             : data.status === 'paid';
           if (paid) {
@@ -2879,7 +2891,7 @@ body.has-whatsapp-float {
         </section>`;
       };
       box.innerHTML = [
-        chart('Vendas por dia da semana', charts.byWeekday, charts.bestWeekday,
+        chart('Vendas por dia da semana (dia em que pagou)', charts.byWeekday, charts.bestWeekday,
           'Sem vendas recebidas ainda.'),
         chart('Últimos 14 dias', charts.recentDates, charts.bestDate,
           'Sem vendas recebidas nos últimos 14 dias.'),
