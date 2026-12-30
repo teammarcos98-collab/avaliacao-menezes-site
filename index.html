@@ -576,6 +576,23 @@ img { max-width: 100%; }
   top: 90px;
 }
 
+/* Barra de pagamento fixa: no celular o resumo fica no fim de um
+   formulário longo e o cliente se perde antes de pagar. */
+.pay-bar {
+  position: fixed; left: 12px; right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom)); z-index: 60;
+  display: none; align-items: center; gap: 12px;
+  background: linear-gradient(160deg, var(--card-2), var(--card));
+  border: 1px solid var(--gold); border-radius: 16px;
+  padding: 10px 12px; box-shadow: var(--shadow);
+}
+.pay-bar.show { display: flex; }
+.pay-bar .pay-bar-info { flex: 1; min-width: 0; font-size: 13px; }
+.pay-bar .pay-bar-info b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pay-bar .pay-bar-info span { color: var(--muted); }
+.pay-bar button { flex: 0 0 auto; }
+@media (min-width: 901px) { .pay-bar { left: auto; width: 420px; } }
+
 .summary-card h3 {
   font-size: 14px;
   text-transform: uppercase;
@@ -1571,8 +1588,14 @@ body.has-whatsapp-float {
                     <span><b id="pay-card-label">💳 Cartão InfinitePay · R$ 40,00 + taxas</b><small>Checkout InfinitePay parcelado, taxa da maquininha por conta do cliente.</small></span></label>
                 </div>
                 <button id="btn-submit" class="btn btn-gold btn-block" disabled>🔒 Reservar e pagar o sinal</button>
+                <p class="form-hint" style="text-align:center;margin-top:8px">Pix ou cartão no checkout seguro da InfinitePay · confirma sozinho, sem comprovante</p>
               </div>
             </div>
+          </div>
+
+          <div class="pay-bar" id="pay-bar" aria-live="polite">
+            <div class="pay-bar-info"><b id="pay-bar-title">Escolha dia e horário</b><span id="pay-bar-sub">Sinal de R$ 40,00 por horário · Pix ou cartão</span></div>
+            <button type="button" id="pay-bar-btn" class="btn btn-gold" disabled>Pagar sinal</button>
           </div>
 
           <div id="panel-online" class="booking-card hidden">
@@ -1872,6 +1895,33 @@ body.has-whatsapp-float {
       return headers;
     };
 
+    // Funil próprio anônimo: onde o cliente para sem concluir.
+    // Só evento + página + sessão aleatória; nenhum dado pessoal.
+    const trackSession = (() => {
+      try {
+        let id = sessionStorage.getItem('mm_track_session');
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+          sessionStorage.setItem('mm_track_session', id);
+        }
+        return id;
+      } catch { return 'sem-sessao'; }
+    })();
+    const trackedOnce = new Set();
+    function track(event, once = false) {
+      if (once && trackedOnce.has(event)) return;
+      trackedOnce.add(event);
+      try {
+        if (!apiConfigured()) return;
+        const body = JSON.stringify({ event, path: location.hash || '#/', session: trackSession });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(apiUrl('/api/track'), new Blob([body], { type: 'text/plain' }));
+        } else {
+          fetch(apiUrl('/api/track'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+        }
+      } catch {}
+    }
+
     async function api(path, opts = {}) {
       if (!apiConfigured()) {
         throw new Error('Configure API_BASE_URL no início deste index.html com a URL pública da Edge Function.');
@@ -2105,10 +2155,11 @@ body.has-whatsapp-float {
 
     function parseHash() {
       const raw = window.location.hash.replace(/^#\/?/, '');
-      const cut = raw.indexOf('?');
-      const pathPart = cut === -1 ? raw : raw.slice(0, cut);
-      const queryPart = cut === -1 ? '' : raw.slice(cut + 1);
-      const params = new URLSearchParams(queryPart);
+      const [pathPart, ...queryParts] = raw.split('?');
+      // A InfinitePay pode anexar ?receipt_url=...&slug=... depois do
+      // hash: junta todos os trechos e tambem a query fora do hash,
+      // senao transaction_nsu/slug se perdem e o pagamento nao confirma.
+      const params = new URLSearchParams(queryParts.join('&'));
       new URLSearchParams(window.location.search).forEach((v, k) => {
         if (!params.has(k)) params.set(k, v);
       });
@@ -2117,8 +2168,10 @@ body.has-whatsapp-float {
 
     async function route() {
       const { path, params } = parseHash();
+      track('visita');
       if (path === '' || path === 'inicio') { showView('home'); return; }
       if (path === 'agendar') {
+        track('viu_agendar');
         showView('home');
         setTimeout(() => $('agendar').scrollIntoView({ behavior: 'smooth' }), 50);
         return;
@@ -2131,7 +2184,7 @@ body.has-whatsapp-float {
       if (path === 'antes-e-depois') { showView('before-after'); await loadBeforeAfter(); return; }
       if (path === 'meus-agendamentos') { showView('my'); return; }
       if (path === 'online') { showView('online-area'); return; }
-      if (path === 'retorno') { showView('return'); await renderReturn(params); return; }
+      if (path === 'retorno') { track('voltou_retorno'); showView('return'); await renderReturn(params); return; }
       if (path === 'checkout-demo') { showView('checkout-demo'); await renderCheckoutDemo(params); return; }
       if (path === 'admin') { showView('admin'); await initAdmin(); return; }
       showView('home');
@@ -2151,6 +2204,8 @@ body.has-whatsapp-float {
       $$('[data-eval-type]').forEach((btn) => btn.classList.toggle('active', btn.dataset.evalType === type));
       $('panel-presencial').classList.toggle('hidden', type !== 'presencial');
       $('panel-online').classList.toggle('hidden', type !== 'online');
+      if (type !== 'presencial') $('pay-bar')?.classList.remove('show');
+      else updateSummary();
     }
     $$('[data-eval-type]').forEach((btn) => btn.addEventListener('click', () => setEvalType(btn.dataset.evalType)));
 
@@ -2225,6 +2280,8 @@ body.has-whatsapp-float {
           }
           state.selectedTime = state.selectedSlots[0]?.time || null;
           btn.classList.toggle('selected', idx < 0);
+          if (idx < 0) track('escolheu_horario', true);
+          saveBookingDraft();
           updateSummary();
         }));
       } catch (err) {
@@ -2253,7 +2310,48 @@ body.has-whatsapp-float {
       $('btn-submit').textContent = n > 1
         ? `🔒 Reservar ${n} horários e pagar ${brl(4000 * count)}`
         : '🔒 Reservar e pagar o sinal';
+      // Barra fixa acompanha a escolha: valor sempre visível.
+      const bar = $('pay-bar');
+      if (bar) {
+        const presencialVisible = !$('panel-presencial').classList.contains('hidden');
+        bar.classList.toggle('show', presencialVisible && n > 0);
+        $('pay-bar-title').textContent = ready
+          ? state.selectedSlots.map((sl) => `${fmtDate(sl.date)} às ${sl.time}`).join(' · ')
+          : 'Escolha dia e horário';
+        $('pay-bar-sub').textContent = `Sinal agora: ${brl(4000 * count)} (${brl(4000)} por horário) · Pix ou cartão`;
+        $('pay-bar-btn').disabled = !ready;
+        $('pay-bar-btn').textContent = `Pagar ${brl(4000 * count)}`;
+      }
     }
+
+    // Voltar sem perder dados: rascunho local (só neste aparelho).
+    function saveBookingDraft() {
+      try {
+        sessionStorage.setItem('mm_booking_draft', JSON.stringify({
+          name: $('f-name').value, whatsapp: $('f-whatsapp').value,
+          slots: state.selectedSlots,
+        }));
+      } catch {}
+    }
+    function restoreBookingDraft() {
+      try {
+        const draft = JSON.parse(sessionStorage.getItem('mm_booking_draft') || 'null');
+        if (!draft) return;
+        if (draft.name && !$('f-name').value) $('f-name').value = draft.name;
+        if (draft.whatsapp && !$('f-whatsapp').value) $('f-whatsapp').value = draft.whatsapp;
+        if (Array.isArray(draft.slots) && draft.slots.length && !state.selectedSlots.length) {
+          state.selectedSlots = draft.slots.slice(0, 8);
+          state.selectedTime = state.selectedSlots[0]?.time || null;
+        }
+      } catch {}
+    }
+    ['f-name', 'f-whatsapp'].forEach((id) => $(id).addEventListener('input', () => {
+      saveBookingDraft();
+      if ($('f-name').value.trim().length >= 3 && digits($('f-whatsapp').value).length >= 10) {
+        track('preencheu_dados', true);
+      }
+    }));
+    $('pay-bar-btn').addEventListener('click', () => $('btn-submit').click());
 
     $('btn-submit').addEventListener('click', async () => {
       const name = $('f-name').value.trim();
@@ -2261,6 +2359,7 @@ body.has-whatsapp-float {
       if (!state.selectedSlots.length) return toast('Escolha dia e horário.', 'error');
       if (name.length < 3) return toast('Informe seu nome completo.', 'error');
       if (whatsapp.length < 10) return toast('Informe seu WhatsApp com DDD.', 'error');
+      track('clicou_pagar');
       const btn = $('btn-submit');
       btn.disabled = true; btn.textContent = 'Reservando…';
       try {
@@ -2273,6 +2372,7 @@ body.has-whatsapp-float {
             payment_method: choice,
           },
         });
+        try { sessionStorage.removeItem('mm_booking_draft'); } catch {}
         sessionStorage.setItem('mm_booking_whatsapp', whatsapp);
         sessionStorage.setItem('mm_booking_nsu', data.order_nsu);
         window.location.href = checkoutUrl(data.checkout_url);
@@ -2309,6 +2409,7 @@ body.has-whatsapp-float {
       fd.append('foto_frente', photoInputs[0].files[0]);
       fd.append('foto_lado', photoInputs[1].files[0]);
       fd.append('foto_costas', photoInputs[2].files[0]);
+      track('clicou_pagar');
       const btn = $('btn-online-submit');
       btn.disabled = true; btn.textContent = 'Enviando…';
       try {
@@ -2502,13 +2603,11 @@ body.has-whatsapp-float {
     // ---------- Retorno do pagamento ----------
     async function renderReturn(params) {
       const nsu = params.get('nsu') || params.get('order_nsu') || '';
+      const checkQs = new URLSearchParams();
+      if (params.get('transaction_nsu')) checkQs.set('transaction_nsu', params.get('transaction_nsu'));
+      if (params.get('slug')) checkQs.set('slug', params.get('slug'));
+      const checkSuffix = checkQs.toString() ? `?${checkQs}` : '';
       const type = params.get('type') === 'online' ? 'online' : 'booking';
-      const confirmQs = new URLSearchParams();
-      if (params.get('transaction_nsu')) confirmQs.set('transaction_nsu', params.get('transaction_nsu'));
-      if (params.get('slug') || params.get('invoice_slug')) {
-        confirmQs.set('slug', params.get('slug') || params.get('invoice_slug'));
-      }
-      const confirmSuffix = confirmQs.toString() ? `?${confirmQs.toString()}` : '';
       if (!nsu) {
         $('return-body').innerHTML = '<div class="result-card"><h1>Reserva não informada</h1><p><a href="#/agendar">Agendar novamente</a></p></div>';
         return;
@@ -2516,12 +2615,13 @@ body.has-whatsapp-float {
       const poll = async () => {
         try {
           const data = await api(type === 'online'
-          ? `/api/online/order/${encodeURIComponent(nsu)}${confirmSuffix}`
-          : `/api/booking/${encodeURIComponent(nsu)}${confirmSuffix}`);
-        const paid = type === 'online'
+            ? `/api/online/order/${encodeURIComponent(nsu)}${checkSuffix}`
+            : `/api/booking/${encodeURIComponent(nsu)}${checkSuffix}`);
+          const paid = type === 'online'
             ? ['paid', 'ready'].includes(data.status)
             : data.status === 'paid';
           if (paid) {
+            track('pagamento_confirmado', true);
             clearTimers();
             const whatsapp = sessionStorage.getItem('mm_online_whatsapp') || '';
             $('return-body').innerHTML = `<div class="result-card">
@@ -3283,20 +3383,20 @@ body.has-whatsapp-float {
           box.innerHTML = beforeAfterEmpty();
           return;
         }
-        box.innerHTML = `<div class="ba-grid">${items.map((item) => `
+        box.innerHTML = `<div class="ba-grid">${items.map((item, idx) => `
           <article class="ba-card${item.during_url ? ' has-during' : ''}">
             ${item.video_url ? `<div class="ba-video"><video controls playsinline preload="metadata" src="${esc(apiUrl(item.video_url))}"${item.video_mime ? ` type="${esc(item.video_mime)}"` : ''} aria-label="Vídeo do antes e depois — ${esc(item.title)}"></video></div>` : ''}
             <div class="ba-photos${item.during_url ? ' has-during' : ''}">
               <figure class="ba-photo">
-                <img src="${esc(apiUrl(item.before_url))}" alt="Antes — ${esc(item.title)}" loading="lazy" />
+                <img src="${esc(apiUrl(item.before_url))}" alt="Antes — ${esc(item.title)}" loading="${idx < 2 ? 'eager' : 'lazy'}" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src=this.src+(this.src.includes('?')?'&':'?')+'r='+Date.now()}" />
                 <figcaption>Antes</figcaption>
               </figure>
               ${item.during_url ? `<figure class="ba-photo">
-                <img src="${esc(apiUrl(item.during_url))}" alt="Durante — ${esc(item.title)}" loading="lazy" />
+                <img src="${esc(apiUrl(item.during_url))}" alt="Durante — ${esc(item.title)}" loading="lazy" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src=this.src+(this.src.includes('?')?'&':'?')+'r='+Date.now()}" />
                 <figcaption>Durante</figcaption>
               </figure>` : ''}
               <figure class="ba-photo">
-                <img src="${esc(apiUrl(item.after_url))}" alt="Depois — ${esc(item.title)}" loading="lazy" />
+                <img src="${esc(apiUrl(item.after_url))}" alt="Depois — ${esc(item.title)}" loading="${idx < 2 ? 'eager' : 'lazy'}" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src=this.src+(this.src.includes('?')?'&':'?')+'r='+Date.now()}" />
                 <figcaption>Depois</figcaption>
               </figure>
             </div>
@@ -3479,6 +3579,8 @@ body.has-whatsapp-float {
         $('footer-mode').innerHTML = cfg.demoPayments
           ? '<span class="badge b-pending">Modo demonstração</span>'
           : '<span class="badge b-paid">Pix automático InfinitePay + cartão</span>';
+        restoreBookingDraft();
+        updateSummary();
         await loadCalendar();
       } catch (err) {
         $('demo-banner').innerHTML = `<div class="demo-banner">⚠️ <span>${esc(err.message)}</span></div>`;
